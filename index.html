@@ -1,0 +1,5615 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hộp Quà Sinh Nhật Bí Mật</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background-color: #0b101b;
+        color: #dbe9f6;
+        font-family: "JetBrains Mono", "Courier New", monospace;
+        display: flex;
+        justify-content: center;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .is-stage-hidden {
+        display: none !important;
+      }
+
+      /* Màn hình 0: Ngôi sao vàng lớn ở giữa màn hình */
+      .intro-section {
+        min-height: 100dvh;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 24px 8px;
+        gap: 28px;
+      }
+
+      .intro-star-btn {
+        background: transparent;
+        border: none;
+        padding: 8px 4px;
+        cursor: pointer;
+        user-select: none;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 10px;
+        transition: transform 0.2s ease, opacity 0.25s ease;
+      }
+      .intro-star-btn:hover {
+        transform: scale(1.03);
+      }
+      .intro-star-btn:active {
+        transform: scale(0.96);
+      }
+      .intro-star-btn.is-launched {
+        opacity: 0;
+        pointer-events: none;
+        cursor: default;
+      }
+
+      .intro-star-ascii {
+        font-family: "JetBrains Mono", "Courier New", monospace;
+        font-size: clamp(10px, 2.95vw, 14.5px);
+        line-height: 1.28;
+        white-space: pre;
+        text-align: left;
+        color: #ffd166;
+        font-weight: bold;
+        text-shadow: 0 0 14px rgba(255, 209, 102, 0.6);
+        animation: starFloat 3.2s ease-in-out infinite;
+      }
+
+      @keyframes starFloat {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+          text-shadow: 0 0 12px rgba(255, 209, 102, 0.5);
+        }
+        50% {
+          transform: translateY(-6px) scale(1.02);
+          text-shadow: 0 0 22px rgba(255, 209, 102, 0.85);
+        }
+      }
+
+      .ascii-star-cta {
+        color: #fff6d6;
+        font-weight: bold;
+        animation: blink 1.7s infinite;
+      }
+
+      /* Bản sao ngôi sao ASCII bay rơi xuống đỉnh cây thông */
+      .flying-star {
+        position: fixed;
+        z-index: 40;
+        pointer-events: none;
+        margin: 0;
+        transform-origin: center center;
+        will-change: transform, opacity;
+      }
+
+      .intro-story-wrap {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .intro-story-text {
+        font-size: 15px;
+        color: #ffd166;
+        font-style: italic;
+        letter-spacing: 0.8px;
+        text-align: center;
+        text-shadow: 0 0 10px rgba(255, 209, 102, 0.35);
+      }
+
+      .chase-ascii {
+        font-family: "JetBrains Mono", "Courier New", monospace;
+        font-size: clamp(11px, 3.2vw, 14px);
+        line-height: 1.28;
+        white-space: pre;
+        text-align: left;
+        user-select: none;
+      }
+
+      .chase-rabbit-ear {
+        color: #ff7b9c;
+        font-weight: bold;
+      }
+      .chase-rabbit {
+        color: #f4f7fb;
+        font-weight: bold;
+      }
+      .chase-cat {
+        color: #ffd166;
+        font-weight: bold;
+      }
+      .chase-ground {
+        color: #4a6891;
+      }
+
+      .chase-trigger {
+        background: transparent;
+        border: none;
+        padding: 6px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: default;
+      }
+
+      /* Màn chơi Mini-Game: Thỏ chạy trốn Mèo (kiểu Dino Run) */
+      .dino-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(11, 16, 27, 0.97);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 16px 12px;
+        gap: 12px;
+      }
+      .dino-overlay.is-hidden {
+        display: none;
+      }
+
+      .dino-shell {
+        width: 100%;
+        max-width: 680px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .dino-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 12px;
+        border: 1px solid #334766;
+        border-radius: 8px;
+        background: rgba(17, 25, 39, 0.92);
+        font-size: 12.5px;
+      }
+
+      .dino-scores {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        font-weight: bold;
+      }
+      .dino-score-val {
+        color: #ffd166;
+      }
+      .dino-hi-val {
+        color: #72efdd;
+      }
+      .dino-buff-val {
+        color: #4ade80;
+      }
+      .dino-buff-val.is-invincible {
+        color: #ffd166;
+        text-shadow: 0 0 8px rgba(255, 209, 102, 0.8);
+      }
+      .dino-buff-val.is-ufo {
+        color: #72efdd;
+        text-shadow: 0 0 8px rgba(114, 239, 221, 0.8);
+      }
+      .dino-buff-val.is-car {
+        color: #ff9f1c;
+        text-shadow: 0 0 8px rgba(255, 159, 28, 0.85);
+      }
+      .dino-lives-val {
+        color: #fff3b0;
+        text-shadow: 0 0 6px rgba(255, 243, 176, 0.55);
+      }
+      .dino-neck-val {
+        color: #c77dff;
+        text-shadow: 0 0 6px rgba(199, 125, 255, 0.5);
+      }
+
+      .dino-story-modal {
+        position: absolute;
+        inset: 0;
+        z-index: 70;
+        background: rgba(7, 11, 20, 0.94);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .dino-story-modal.is-hidden {
+        display: none;
+      }
+      .dino-story-skip-btn {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        z-index: 71;
+        background: #162236;
+        color: #ffd166;
+        border: 1px solid #4a6891;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-family: inherit;
+        font-size: 12px;
+        cursor: pointer;
+        transition: background 0.15s ease, transform 0.15s ease;
+      }
+      .dino-story-skip-btn:hover {
+        background: #1e304d;
+        transform: translateY(-1px);
+      }
+      .dino-story-card {
+        width: 100%;
+        max-width: 440px;
+        max-height: 90dvh;
+        overflow-y: auto;
+        background: #0d1422;
+        border: 1.5px solid #ffd166;
+        border-radius: 10px;
+        padding: 16px 18px;
+        box-shadow: 0 0 28px rgba(255, 209, 102, 0.18);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        text-align: center;
+      }
+      .dino-story-header {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #9ec1e6;
+        letter-spacing: 0.5px;
+      }
+      .dino-story-dots {
+        color: #ffd166;
+        letter-spacing: 3px;
+      }
+      .dino-story-art {
+        width: 100%;
+        margin: 0;
+        padding: 12px 10px;
+        background: #080d17;
+        border: 1px dashed #334766;
+        border-radius: 8px;
+        font-family: "JetBrains Mono", "Courier New", monospace;
+        font-size: 11.5px;
+        line-height: 1.32;
+        color: #dbe9f6;
+        overflow-x: auto;
+        text-align: left;
+        display: flex;
+        justify-content: center;
+      }
+      .dino-story-art code {
+        font-family: inherit;
+        white-space: pre;
+      }
+      .dino-story-text {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.65;
+        color: #f4f7fb;
+        min-height: 54px;
+      }
+      .dino-story-hint {
+        font-size: 11.5px;
+        color: #72efdd;
+        opacity: 0.9;
+      }
+
+      .dino-guide-list {
+        width: 100%;
+        text-align: left;
+        font-size: 12px;
+        line-height: 1.55;
+        color: #dbe9f6;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 8px 10px;
+        border: 1px dashed #334766;
+        border-radius: 6px;
+        background: rgba(13, 20, 34, 0.8);
+      }
+      .dino-item-tag {
+        font-weight: bold;
+        padding: 1px 4px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .dino-item-tag.is-chicken {
+        color: #4ade80;
+      }
+      .dino-item-tag.is-roll {
+        color: #ff4d6d;
+      }
+      .dino-item-tag.is-ufo {
+        color: #72efdd;
+      }
+      .dino-item-tag.is-cross {
+        color: #fff3b0;
+      }
+      .dino-item-tag.is-key {
+        color: #ff9f1c;
+      }
+
+      .dino-top-actions {
+        display: flex;
+        gap: 8px;
+      }
+      .dino-mini-btn {
+        background: #162236;
+        color: #dbe9f6;
+        border: 1px solid #3c5478;
+        font-family: "JetBrains Mono", "Courier New", monospace;
+        font-size: 11.5px;
+        font-weight: bold;
+        padding: 5px 9px;
+        border-radius: 4px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .dino-mini-btn:hover {
+        background: #1f304d;
+      }
+
+      .dino-canvas-wrap {
+        position: relative;
+        width: 100%;
+        height: 240px;
+        border: 1px solid #4a6891;
+        border-radius: 10px;
+        background: #0d1422;
+        overflow: hidden;
+        touch-action: manipulation;
+        user-select: none;
+        cursor: pointer;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+      }
+
+      #dino-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .dino-hint-bar {
+        text-align: center;
+        font-size: 12px;
+        color: #9ec1e6;
+      }
+
+      .dino-result-modal {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        background: rgba(11, 16, 27, 0.84);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 16px;
+        overflow-y: auto;
+      }
+      .dino-start-modal {
+        position: absolute;
+        inset: 0;
+        z-index: 65;
+      }
+      .dino-settings-modal {
+        position: absolute;
+        inset: 0;
+        z-index: 75;
+      }
+      .dino-vol-row {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        text-align: left;
+        font-size: 12.5px;
+        color: #dbe9f6;
+      }
+      .dino-vol-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .dino-vol-slider {
+        width: 100%;
+        accent-color: #72efdd;
+        cursor: pointer;
+      }
+
+      @media (orientation: portrait) and (max-width: 900px) {
+        .dino-overlay {
+          inset: auto;
+          width: 100dvh;
+          height: 100vw;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%) rotate(90deg);
+          transform-origin: center center;
+          padding: 8px 14px;
+          gap: 6px;
+        }
+        .dino-shell {
+          max-width: min(680px, calc(100dvh - 28px));
+          gap: 6px;
+        }
+        .dino-topbar {
+          padding: 5px 10px;
+          font-size: 11.5px;
+        }
+        .dino-canvas-wrap {
+          height: clamp(160px, calc(100vw - 108px), 235px);
+        }
+        .dino-story-card {
+          max-height: calc(100vw - 24px);
+          padding: 12px 14px;
+          gap: 8px;
+        }
+        .dino-start-modal .dino-result-card {
+          max-height: calc(100vw - 24px) !important;
+          padding: 12px 14px;
+          gap: 8px;
+        }
+      }
+      .dino-result-modal.is-hidden {
+        display: none;
+      }
+
+      .dino-result-card {
+        width: 100%;
+        max-width: 310px;
+        padding: 18px 16px;
+        border: 1px solid #ff7b9c;
+        border-radius: 8px;
+        background: #111927;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        text-align: center;
+      }
+
+      .dino-result-title {
+        font-size: 15px;
+        font-weight: bold;
+        color: #ff7b9c;
+      }
+
+      .dino-result-stats {
+        font-size: 13px;
+        color: #dbe9f6;
+        line-height: 1.6;
+      }
+
+      .dino-result-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 4px;
+      }
+
+      :focus-visible {
+        outline: 2px solid #72efdd;
+        outline-offset: 3px;
+      }
+
+      /* Lớp nền tuyết rơi phủ toàn bộ màn hình */
+      #fx-layer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        font-family: "JetBrains Mono", "Courier New", monospace;
+        font-size: 13.5px;
+        line-height: 1.35;
+        color: #5c7fa8;
+        white-space: pre;
+        pointer-events: none;
+        user-select: none;
+        z-index: 1;
+        overflow: hidden;
+      }
+
+      /* Khung nội dung chính có thể cuộn xuống */
+      .wrapper {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 414px;
+        padding: 16px 10px 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .ascii-block {
+        font-size: 13.5px;
+        line-height: 1.35;
+        white-space: pre;
+        text-align: center;
+        user-select: none;
+      }
+
+      pre.ascii-block {
+        text-align: left;
+        display: inline-block;
+      }
+
+      /* Màn hình 1: Cây thông Noel lớn toàn màn hình */
+      .tree-hero-section {
+        min-height: 100dvh;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 16px 0 24px;
+        gap: 12px;
+      }
+
+      .big-tree-btn {
+        background: transparent;
+        border: none;
+        padding: 6px;
+        cursor: pointer;
+        user-select: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        border-radius: 10px;
+        transition: transform 0.15s ease;
+      }
+      .big-tree-btn:active {
+        transform: scale(0.98);
+      }
+      .big-tree-btn.is-dropped {
+        cursor: default;
+      }
+      .big-tree-btn.is-dropped:active {
+        transform: none;
+      }
+
+      .big-tree-art {
+        font-family: "JetBrains Mono", "Courier New", monospace;
+        font-size: clamp(11px, 3.15vw, 14.5px);
+        line-height: 1.28;
+        white-space: pre;
+        text-align: left;
+        color: #52b788;
+        text-shadow: 0 0 8px rgba(82, 183, 136, 0.2);
+      }
+
+      .tree-star {
+        color: #ffd166;
+        font-weight: bold;
+        text-shadow: 0 0 12px rgba(255, 209, 102, 0.75);
+        display: inline-block;
+        transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .tree-star.is-waiting {
+        opacity: 0;
+        transform: scale(0.4);
+      }
+      .tree-star.is-landed {
+        opacity: 1;
+        transform: scale(1);
+        animation: starPop 0.55s ease-out;
+      }
+      @keyframes starPop {
+        0% {
+          transform: scale(1.7);
+          text-shadow: 0 0 24px rgba(255, 209, 102, 1);
+        }
+        100% {
+          transform: scale(1);
+          text-shadow: 0 0 12px rgba(255, 209, 102, 0.75);
+        }
+      }
+
+      .tree-ornament {
+        color: #ff4d6d;
+        font-weight: bold;
+        text-shadow: 0 0 8px rgba(255, 77, 109, 0.7);
+      }
+
+      .tree-trunk {
+        color: #d4a373;
+        font-weight: bold;
+      }
+
+      .tree-gift-slot {
+        display: inline-block;
+        color: #ffd166;
+        font-weight: bold;
+        text-shadow: 0 0 8px rgba(255, 209, 102, 0.55);
+        transition:
+          transform 0.7s cubic-bezier(0.45, 0, 0.85, 0.5),
+          opacity 0.65s ease;
+      }
+      .tree-gift-slot.is-falling {
+        transform: translateY(150px) scale(0.85);
+        opacity: 0;
+      }
+
+      .tree-cue {
+        width: 100%;
+        text-align: center;
+        white-space: normal;
+        color: #ffd166;
+        font-size: 13px;
+        animation: blink 1.4s infinite;
+      }
+      .tree-cue.is-hidden {
+        display: none;
+      }
+
+      /* Màn hình 2: Hộp quà & Ổ khóa */
+      .hero-section {
+        min-height: 92dvh;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 24px 0 20px;
+        gap: 16px;
+      }
+
+      #gift-area {
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 8px;
+        transition: transform 0.15s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+      }
+      #gift-area:active {
+        transform: scale(0.97);
+      }
+      #gift-area.is-opened {
+        cursor: default;
+      }
+      #gift-area.is-opened:active {
+        transform: none;
+      }
+
+      .shake {
+        animation: shakeAnim 0.35s ease-in-out;
+      }
+      @keyframes shakeAnim {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-6px);
+        }
+        50% {
+          transform: translateX(6px);
+        }
+        75% {
+          transform: translateX(-4px);
+        }
+      }
+
+      #gift-hint {
+        margin-top: 12px;
+        font-size: 13px;
+        color: #ffd166;
+        min-height: 20px;
+        text-align: center;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+      }
+
+      /* Bộ ổ khóa số kiểu ASCII */
+      .lock-container {
+        margin-top: 10px;
+        padding: 12px 10px;
+        border: 1px dashed #334766;
+        border-radius: 6px;
+        background-color: rgba(17, 25, 39, 0.85);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        transition: border-color 0.25s ease;
+      }
+
+      .lock-title {
+        font-size: 12.5px;
+        color: #9ec1e6;
+      }
+
+      .dials {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+
+      .dial-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .ascii-btn {
+        background: #162236;
+        color: #ffd166;
+        border: 1px solid #3c5478;
+        font-family: "JetBrains Mono", "Courier New", monospace;
+        font-size: 14px;
+        font-weight: bold;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        user-select: none;
+        transition:
+          background-color 0.15s ease,
+          transform 0.1s ease;
+      }
+      .ascii-btn:hover {
+        background: #1f304d;
+      }
+      .ascii-btn:active {
+        background: #283c5e;
+        transform: translateY(1px);
+      }
+      .ascii-btn:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      .digit-box {
+        font-size: 16px;
+        font-weight: bold;
+        color: #ffffff;
+        padding: 4px 10px;
+        border: 1px solid #5c7ba6;
+        background: #0d1422;
+        border-radius: 3px;
+        min-width: 34px;
+        text-align: center;
+      }
+
+      .scroll-cue {
+        width: 100%;
+        text-align: center;
+        white-space: normal;
+        color: #72efdd;
+        font-size: 13px;
+        animation: blink 1.4s infinite;
+        margin-top: 14px;
+      }
+      .scroll-cue.is-hidden {
+        display: none;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.25;
+        }
+      }
+
+      /* Hệ thống thẻ lật (Flip Card) dùng CSS Grid để không bao giờ tràn chữ */
+      .flip-scene {
+        width: 100%;
+        max-width: 360px;
+        perspective: 900px;
+        margin-top: 8px;
+        cursor: pointer;
+        border-radius: 6px;
+      }
+
+      .flip-card {
+        width: 100%;
+        display: grid;
+        transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+        transform-style: preserve-3d;
+      }
+
+      .flip-card.is-flipped {
+        transform: rotateY(180deg);
+      }
+
+      .card-face {
+        grid-area: 1 / 1;
+        width: 100%;
+        min-height: 160px;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        padding: 16px 14px;
+        border: 1px solid #ffd166;
+        border-radius: 6px;
+        background: rgba(17, 25, 39, 0.94);
+        color: #f4f7fb;
+        font-size: 13.5px;
+        line-height: 1.55;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        text-align: center;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+      }
+
+      .card-face.card-back {
+        transform: rotateY(180deg);
+        border-color: #72efdd;
+      }
+
+      .card-badge {
+        font-size: 11.5px;
+        color: #9ec1e6;
+        letter-spacing: 0.5px;
+      }
+
+      .card-body {
+        margin: 10px 0;
+      }
+
+      .highlight-days {
+        display: inline-block;
+        margin: 6px 0;
+        padding: 2px 10px;
+        border: 1px dashed #72efdd;
+        color: #ffd166;
+        font-size: 17px;
+        font-weight: bold;
+      }
+
+      .card-footer {
+        font-size: 12px;
+        color: #72efdd;
+      }
+
+      /* Đoạn đường tuyết dẫn xuống dưới */
+      .trail-section {
+        width: 100%;
+        padding: 40px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 55px;
+        color: #8aa8cc;
+      }
+
+      .trail-note {
+        color: #dbe9f6;
+        font-size: 13px;
+        line-height: 1.5;
+        text-align: center;
+        padding: 8px 14px;
+        border-left: 2px solid #ffd166;
+        background: rgba(17, 25, 39, 0.7);
+      }
+
+      /* Khu vực giấu mật mã ở cuối trang */
+      .secret-section {
+        width: 100%;
+        margin-top: 20px;
+        padding: 20px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+
+      #snow-mound {
+        cursor: pointer;
+        padding: 10px;
+        border: 1px dashed #4a6891;
+        border-radius: 6px;
+        background: rgba(17, 25, 39, 0.85);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transition:
+          border-color 0.25s ease,
+          transform 0.15s ease;
+      }
+      #snow-mound:active {
+        transform: scale(0.98);
+      }
+      #snow-mound.is-cleared {
+        cursor: default;
+        border-color: #ffd166;
+      }
+      #snow-mound.is-cleared:active {
+        transform: none;
+      }
+
+      .card-egg-hint {
+        display: block;
+        margin-top: 8px;
+        font-size: 12px;
+        color: #ff9f1c;
+        font-style: italic;
+      }
+
+      /* Khu vực Easter Egg con gà ở dưới nút quay lên */
+      .easter-section {
+        width: 100%;
+        margin-top: 26px;
+        padding: 16px 10px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        border-top: 1px dashed #2b3e5c;
+      }
+      .easter-section.is-hidden {
+        display: none;
+      }
+
+      .chicken-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 12px 14px 8px;
+        border: 1px dashed #4a6891;
+        border-radius: 6px;
+        background: rgba(17, 25, 39, 0.85);
+        max-width: 100%;
+        overflow-x: auto;
+      }
+
+      .chicken-art {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+        font-family: "JetBrains Mono", "Courier New", monospace;
+        font-size: 13.5px;
+        line-height: 1.3;
+        user-select: none;
+      }
+
+      .chicken-body {
+        margin: 0;
+        white-space: pre;
+        color: #f4f7fb;
+      }
+
+      .chicken-legs-btn {
+        background: transparent;
+        border: 1px dashed transparent;
+        border-radius: 4px;
+        padding: 2px 0 6px;
+        margin: 0;
+        font-family: inherit;
+        font-size: inherit;
+        line-height: inherit;
+        white-space: pre;
+        text-align: left;
+        color: #ffd166;
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          border-color 0.15s ease,
+          background-color 0.15s ease,
+          transform 0.12s ease;
+      }
+      .chicken-legs-btn:hover {
+        color: #ff9f1c;
+        border-color: rgba(255, 209, 102, 0.55);
+        background: rgba(255, 209, 102, 0.08);
+      }
+      .chicken-legs-btn:active {
+        transform: scale(0.96);
+      }
+
+      /* Khung xổ ra chứa ảnh (tự khớp mọi tỷ lệ ảnh) + lời nhắn */
+      .easter-reveal {
+        width: 100%;
+        max-width: 360px;
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition:
+          grid-template-rows 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+          opacity 0.35s ease;
+      }
+      .easter-reveal.is-open {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+      .easter-reveal-inner {
+        overflow: hidden;
+      }
+
+      .easter-reveal-card {
+        margin-top: 4px;
+        padding: 14px;
+        border: 1px solid #ffd166;
+        border-radius: 8px;
+        background: rgba(17, 25, 39, 0.94);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .easter-photo-frame {
+        width: 100%;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #0d1422;
+        border: 1px solid #334766;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .easter-photo {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 70vh;
+        object-fit: contain;
+      }
+
+      .easter-photo-placeholder {
+        width: 100%;
+        min-height: 180px;
+        padding: 20px 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        text-align: center;
+        color: #8aa8cc;
+        font-size: 12.5px;
+        line-height: 1.5;
+        border: 1px dashed #4a6891;
+        border-radius: 4px;
+        margin: 8px;
+      }
+
+      .easter-caption {
+        font-size: 15px;
+        font-weight: bold;
+        color: #ff7b9c;
+        letter-spacing: 0.4px;
+        text-align: center;
+      }
+
+      .easter-cat-hint {
+        font-size: 12.5px;
+        color: #ffd166;
+        font-style: italic;
+        text-align: center;
+        line-height: 1.5;
+      }
+
+      /* Chú mèo dưới gốc cây thông */
+      .tree-scene {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+      }
+
+      .tree-cat-btn {
+        background: rgba(17, 25, 39, 0.85);
+        border: 1px dashed #ffd166;
+        border-radius: 6px;
+        padding: 6px 12px;
+        margin-top: -4px;
+        font-family: "JetBrains Mono", "Courier New", monospace;
+        font-size: 13.5px;
+        line-height: 1.25;
+        white-space: pre;
+        text-align: left;
+        color: #ffd166;
+        cursor: pointer;
+        user-select: none;
+        transition:
+          transform 0.15s ease,
+          background-color 0.15s ease,
+          box-shadow 0.2s ease;
+        box-shadow: 0 0 12px rgba(255, 209, 102, 0.25);
+      }
+      .tree-cat-btn:hover {
+        background: rgba(255, 209, 102, 0.14);
+        transform: translateY(-2px);
+      }
+      .tree-cat-btn:active {
+        transform: scale(0.95);
+      }
+      .tree-cat-btn.is-hidden {
+        display: none;
+      }
+
+      /* Khung phát âm thanh hiện ra sau khi chạm vào chú mèo */
+      .cat-audio-box {
+        width: 100%;
+        max-width: 360px;
+        margin-top: 6px;
+        padding: 12px 14px;
+        border: 1px solid #ff7b9c;
+        border-radius: 8px;
+        background: rgba(17, 25, 39, 0.92);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        text-align: center;
+      }
+      .cat-audio-box.is-hidden {
+        display: none;
+      }
+
+      .cat-audio-status {
+        font-size: 12.5px;
+        color: #72efdd;
+        line-height: 1.45;
+      }
+
+      #cat-audio-controls {
+        width: 100%;
+      }
+
+      .cat-audio-embed {
+        display: block;
+        width: 100%;
+        height: 120px;
+        border: 1px solid #334766;
+        border-radius: 6px;
+        background: #0d1422;
+      }
+
+      .cat-audio-link {
+        display: inline-block;
+        margin-top: 6px;
+        font-size: 11.5px;
+        color: #9ec1e6;
+        text-decoration: underline;
+      }
+
+      /* Nút bật/tắt nhạc nền ở góc trên bên phải */
+      .bgm-toggle-btn {
+        position: fixed;
+        top: 12px;
+        right: 12px;
+        z-index: 45;
+        background: rgba(17, 25, 39, 0.88);
+        color: #72efdd;
+        border: 1px solid #3c5478;
+        font-family: "JetBrains Mono", "Courier New", monospace;
+        font-size: 11.5px;
+        font-weight: bold;
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        user-select: none;
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.2s ease;
+      }
+      .bgm-toggle-btn:hover {
+        background: #1f304d;
+        border-color: #72efdd;
+      }
+      .bgm-toggle-btn.is-muted {
+        color: #8aa8cc;
+        border-color: #334766;
+      }
+      .bgm-toggle-btn.is-hidden {
+        display: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .scroll-cue,
+        .tree-cue,
+        .shake,
+        .intro-star-ascii,
+        .ascii-star-cta,
+        .tree-star.is-landed {
+          animation: none;
+        }
+        .flip-card,
+        .easter-reveal,
+        .tree-gift-slot {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Lớp nền tuyết rơi ASCII -->
+    <pre id="fx-layer" aria-hidden="true"></pre>
+
+    <!-- Nút bật/tắt nhạc nền MP3 (hiện sau khi chạm ngôi sao) -->
+    <button
+      type="button"
+      id="bgm-toggle-btn"
+      class="bgm-toggle-btn is-hidden"
+      aria-label="Tắt hoặc bật nhạc nền"
+    >
+      [ ♪ NHẠC: BẬT ]
+    </button>
+
+    <!-- Nội dung chính cuộn dọc -->
+    <div class="wrapper" id="top">
+      <!-- MÀN HÌNH 0: NGÔI SAO VÀNG LỚN Ở GIỮA MÀN HÌNH (ASCII) -->
+      <section id="intro-section" class="intro-section" aria-label="Mở đầu câu chuyện">
+        <button
+          type="button"
+          id="intro-star-btn"
+          class="intro-star-btn"
+          aria-label="Ngôi sao vàng, hãy chạm vào đây để bắt đầu"
+        >
+          <pre id="intro-star-ascii" class="intro-star-ascii"></pre>
+        </button>
+
+        <div class="intro-story-wrap">
+          <p class="intro-story-text">Ngày xửa ngày xưa...</p>
+          <div id="chase-trigger" class="chase-trigger">
+            <pre
+              id="chase-ascii"
+              class="chase-ascii"
+              aria-label="Chú mèo đang chạy đuổi theo chú thỏ về hướng bên trái"
+            ></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÀN HÌNH 1: CÂY THÔNG NOEL LỚN + CHÚ MÈO DƯỚI GỐC -->
+      <section id="tree-section" class="tree-hero-section is-stage-hidden" aria-label="Cây thông Noel">
+        <div
+          id="big-tree-btn"
+          class="big-tree-btn"
+          role="button"
+          tabindex="0"
+          aria-label="Chạm vào cây thông Noel để làm rơi hộp quà"
+        >
+          <pre id="big-tree-art" class="big-tree-art"></pre>
+        </div>
+
+        <div id="tree-cue" class="ascii-block tree-cue">
+          [ Chạm vào cây thông để bắt đầu ]
+        </div>
+
+        <button
+          type="button"
+          id="tree-cat-btn"
+          class="tree-cat-btn is-hidden"
+          aria-label="Chạm vào chú mèo dưới gốc cây thông để nghe âm thanh"
+        ></button>
+
+        <div
+          id="cat-audio-box"
+          class="cat-audio-box is-hidden"
+          aria-live="polite"
+        >
+          <div id="cat-audio-status" class="cat-audio-status"></div>
+          <div id="cat-audio-controls"></div>
+        </div>
+      </section>
+
+      <!-- PHẦN 2: HỘP QUÀ & Ổ KHÓA -->
+      <section id="gift-section" class="hero-section is-stage-hidden">
+
+        <div
+          id="gift-area"
+          role="button"
+          tabindex="0"
+          aria-label="Hộp quà đang bị khóa"
+        >
+          <pre id="gift-art" class="ascii-block"></pre>
+          <div id="gift-hint" aria-live="polite">Hộp quà đang bị khóa!</div>
+        </div>
+
+        <div id="lock-panel" class="lock-container">
+          <div class="lock-title">-- NHẬP MẬT MÃ 4 SỐ ĐỂ MỞ --</div>
+          <div class="dials">
+            <div class="dial-col">
+              <button
+                type="button"
+                class="ascii-btn"
+                data-idx="0"
+                data-dir="1"
+                aria-label="Tăng chữ số thứ 1"
+              >
+                [+]
+              </button>
+              <div class="digit-box" id="d-0" aria-live="polite">0</div>
+              <button
+                type="button"
+                class="ascii-btn"
+                data-idx="0"
+                data-dir="-1"
+                aria-label="Giảm chữ số thứ 1"
+              >
+                [-]
+              </button>
+            </div>
+            <div class="dial-col">
+              <button
+                type="button"
+                class="ascii-btn"
+                data-idx="1"
+                data-dir="1"
+                aria-label="Tăng chữ số thứ 2"
+              >
+                [+]
+              </button>
+              <div class="digit-box" id="d-1" aria-live="polite">0</div>
+              <button
+                type="button"
+                class="ascii-btn"
+                data-idx="1"
+                data-dir="-1"
+                aria-label="Giảm chữ số thứ 2"
+              >
+                [-]
+              </button>
+            </div>
+            <div class="dial-col">
+              <button
+                type="button"
+                class="ascii-btn"
+                data-idx="2"
+                data-dir="1"
+                aria-label="Tăng chữ số thứ 3"
+              >
+                [+]
+              </button>
+              <div class="digit-box" id="d-2" aria-live="polite">0</div>
+              <button
+                type="button"
+                class="ascii-btn"
+                data-idx="2"
+                data-dir="-1"
+                aria-label="Giảm chữ số thứ 3"
+              >
+                [-]
+              </button>
+            </div>
+            <div class="dial-col">
+              <button
+                type="button"
+                class="ascii-btn"
+                data-idx="3"
+                data-dir="1"
+                aria-label="Tăng chữ số thứ 4"
+              >
+                [+]
+              </button>
+              <div class="digit-box" id="d-3" aria-live="polite">0</div>
+              <button
+                type="button"
+                class="ascii-btn"
+                data-idx="3"
+                data-dir="-1"
+                aria-label="Giảm chữ số thứ 4"
+              >
+                [-]
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="scroll-cue" class="ascii-block scroll-cue">
+          v v Kéo xuống tìm gợi ý v v
+        </div>
+      </section>
+
+      <!-- PHẦN 3: ĐOẠN ĐƯỜNG DẪN XUỐNG -->
+      <section id="trail-section" class="trail-section is-stage-hidden" aria-label="Đường dẫn tìm gợi ý">
+        <div class="trail-note">
+          "Có một ngày đặc biệt trong tháng 12<br />
+          đang bị vùi dưới lớp tuyết cuối trang..."
+        </div>
+
+        <pre class="ascii-block" aria-hidden="true">
+             o  O
+           o  O
+         o  O     *    .
+           o  O
+             o  O
+        </pre>
+
+        <div class="trail-note">"Sắp tới đáy rồi, kéo thêm chút nữa!"</div>
+
+        <pre class="ascii-block" aria-hidden="true">
+               |
+               |
+              \ /
+               v
+        </pre>
+      </section>
+
+      <!-- PHẦN 3: GỢI Ý GIẤU Ở CUỐI TRANG -->
+      <section id="secret-section" class="secret-section is-stage-hidden">
+        <div
+          id="snow-mound"
+          role="button"
+          tabindex="0"
+          aria-label="Chạm vào để phủi tuyết tìm gợi ý"
+        >
+          <pre id="secret-art" class="ascii-block"></pre>
+        </div>
+
+        <button type="button" id="back-top-btn" class="ascii-btn">
+          [ ^ QUAY LÊN MỞ KHÓA ^ ]
+        </button>
+
+        <!-- EASTER EGG: CON GÀ (hiện sau khi xem thẻ thứ 2) -->
+        <div
+          id="easter-section"
+          class="easter-section is-hidden"
+          aria-live="polite"
+        >
+          <div class="chicken-card">
+            <div class="chicken-art">
+              <pre class="chicken-body" aria-hidden="true">
+       ,~.
+    ,-'__ `-,
+   {,-'  `. }            ,')
+  ,( o )   `-.__       ,',')~,
+ &lt;=.) (         `-.__,==' ' '}
+   (   )                    /)
+    `-'\   ,               /
+        |  \      `~.     /
+        \   `._      \   /
+         \     `.____,' /
+          `-.         ,'
+             `-.___,-'</pre
+              >
+              <button
+                type="button"
+                id="chicken-legs-btn"
+                class="chicken-legs-btn"
+                aria-expanded="false"
+                aria-controls="easter-reveal"
+                aria-label="Chạm vào chân gà để mở bất ngờ"
+              ></button>
+            </div>
+          </div>
+
+          <div id="easter-reveal" class="easter-reveal">
+            <div class="easter-reveal-inner">
+              <div class="easter-reveal-card">
+                <div id="easter-photo-frame" class="easter-photo-frame"></div>
+                <p class="easter-caption">Nhớ gọi Anh đó!!!</p>
+                <p class="easter-cat-hint">
+                  À, tìm chú mèo dưới gốc cây thông đi
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- MINI-GAME EASTER EGG: Snow Hunting -->
+    <div
+      id="dino-overlay"
+      class="dino-overlay is-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Trò chơi Snow Hunting"
+    >
+      <div class="dino-shell">
+        <div class="dino-topbar">
+          <div class="dino-scores">
+            <span>ĐIỂM: <span id="dino-score" class="dino-score-val">00000</span></span>
+            <span>KỶ LỤC: <span id="dino-hi" class="dino-hi-val">00000</span></span>
+            <span id="dino-buff" class="dino-buff-val">\|/: 0/4</span>
+            <span id="dino-lives" class="dino-lives-val">†: 0/3</span>
+            <span id="dino-neck" class="dino-neck-val">◈ 0-0</span>
+          </div>
+          <div class="dino-top-actions">
+            <button type="button" id="dino-bgm-btn" class="dino-mini-btn">
+              [ ♫ NHẠC: BẬT ]
+            </button>
+            <button type="button" id="dino-sfx-btn" class="dino-mini-btn">
+              [ ♪ SFX: BẬT ]
+            </button>
+            <button type="button" id="dino-settings-btn" class="dino-mini-btn">
+              [ ⚙ CÀI ĐẶT ]
+            </button>
+            <button type="button" id="dino-top-exit-btn" class="dino-mini-btn">
+              [ ✕ THOÁT ]
+            </button>
+          </div>
+        </div>
+
+        <div id="dino-canvas-wrap" class="dino-canvas-wrap">
+          <canvas id="dino-canvas"></canvas>
+
+          <div id="dino-result-modal" class="dino-result-modal is-hidden">
+            <div class="dino-result-card">
+              <div class="dino-result-title">MÈO ĐÃ BẮT KỊP THỎ! CẮN THÔI</div>
+              <div id="dino-result-stats" class="dino-result-stats"></div>
+              <div class="dino-result-actions">
+                <button type="button" id="dino-retry-btn" class="ascii-btn">
+                  [ CHƠI LẠI ]
+                </button>
+                <button type="button" id="dino-exit-btn" class="ascii-btn">
+                  [ THOÁT ]
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dino-hint-bar">
+          Chạm mọi nơi trên màn hình (hoặc Space / ↑) — giữ lâu để nhảy cao hơn!
+        </div>
+      </div>
+
+      <div id="dino-story-modal" class="dino-story-modal is-hidden">
+        <button type="button" id="dino-story-skip-btn" class="dino-story-skip-btn">
+          [ BỎ QUA &gt;&gt; ]
+        </button>
+        <div class="dino-story-card">
+          <div class="dino-story-header">
+            <span id="dino-story-page">TRANG 1 / 5</span>
+            <span id="dino-story-dots" class="dino-story-dots">● ○ ○ ○ ○</span>
+          </div>
+          <pre class="dino-story-art"><code id="dino-story-art"></code></pre>
+          <p id="dino-story-text" class="dino-story-text"></p>
+          <div id="dino-story-hint" class="dino-story-hint">
+            Chạm vào màn hình để lật trang tiếp theo →
+          </div>
+        </div>
+      </div>
+
+      <div id="dino-settings-modal" class="dino-result-modal dino-settings-modal is-hidden">
+        <div class="dino-result-card" style="max-width: 320px; border-color: #72efdd;">
+          <div class="dino-result-title" style="color: #ffd166;">
+            ⚙ CÀI ĐẶT ÂM THANH
+          </div>
+          <div class="dino-vol-row">
+            <div class="dino-vol-head">
+              <span>♫ Nhạc nền (music1 &amp; music2)</span>
+              <strong id="dino-bgm-vol-val" style="color:#72efdd;">20%</strong>
+            </div>
+            <input
+              type="range"
+              id="dino-bgm-vol-slider"
+              class="dino-vol-slider"
+              min="0"
+              max="100"
+              value="20"
+              aria-label="Âm lượng nhạc nền"
+            />
+          </div>
+          <div class="dino-vol-row">
+            <div class="dino-vol-head">
+              <span>♪ Hiệu ứng âm thanh (SFX)</span>
+              <strong id="dino-sfx-vol-val" style="color:#ffd166;">100%</strong>
+            </div>
+            <input
+              type="range"
+              id="dino-sfx-vol-slider"
+              class="dino-vol-slider"
+              min="0"
+              max="100"
+              value="100"
+              aria-label="Âm lượng hiệu ứng"
+            />
+          </div>
+          <div class="dino-result-actions">
+            <button type="button" id="dino-settings-close-btn" class="ascii-btn">
+              [ ĐÓNG ]
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="dino-start-modal" class="dino-result-modal dino-start-modal">
+        <div class="dino-result-card" style="max-width: 385px; max-height: 90dvh; overflow-y: auto; border-color: #72efdd;">
+          <div class="dino-result-title" style="color: #ffd166;">
+            Snow Hunting
+          </div>
+          <div class="dino-guide-list">
+            <div>• Chạm giữ màn hình (hoặc Space / ↑) lâu hay ít để nhảy cao hoặc thấp.</div>
+            <div>
+              • <span class="dino-item-tag is-chicken">\|/</span>
+              <strong>Chân gà:</strong> Giảm tốc độ. Đủ <strong>4 cái</strong> →
+              <strong style="color:#ffd166;">Bất bại 5s</strong> (hết giờ nổ quét vật cản &amp; chả giò).
+            </div>
+            <div>
+              • <span class="dino-item-tag is-roll">[===]</span>
+              <strong>Chả giò:</strong> Tăng nhẹ tốc độ (hoặc hạ về bằng mốc điểm) &amp; cộng <strong>+1 điểm hóa Robot</strong> cho mèo.
+            </div>
+            <div>
+              • <span class="dino-item-tag is-ufo">&lt;=o=&gt;</span>
+              <strong>Đĩa bay (hiếm):</strong> Bay <strong>5s</strong>, hết giờ nổ quét sạch, hạ mèo 3s &amp; thưởng <strong style="color:#4ade80;">+1 chân gà</strong>.
+            </div>
+            <div>
+              • <span class="dino-item-tag is-cross">†</span>
+              <strong>Thánh giá:</strong> <strong>+1 mạng</strong> (tối đa 3, tự cộng mỗi 400đ). Trúng vật cản sẽ hồi sinh tại chỗ &amp; nổ bay mọi thứ kể cả mèo.
+            </div>
+            <div>
+              • <span class="dino-item-tag is-key">o-==</span>
+              <strong>Chìa khoá xe (mặt đất):</strong> Hóa xe tuần lộc Noel phóng cực nhanh <strong>5s</strong>, quét sạch vật cản &amp; vật phẩm; hết giờ nổ vật cản và đưa tốc độ về mức đầu.
+            </div>
+            <div>
+              • <span class="dino-item-tag is-roll">[=o=]</span>
+              <strong>Mèo Robot &amp; Dây Chuyền:</strong> Đủ <strong>5 điểm</strong> → Mèo Robot <strong>10s</strong> rồi hóa <strong style="color:#ff4d6d;">Siêu Robot 15s</strong> → gồng &amp; bắn <strong>Beam</strong>! Nhặt <strong>3 quà</strong> (tránh <strong style="color:#ff4d6d;">bom (o)*</strong> làm mất 1 quà) để Ông già Noel đấm mèo → thỏ giành <strong>1 mảnh dây chuyền</strong>; nếu dùng vòng bảo hộ †, mèo giành mảnh đó! Đủ <strong>4 mảnh</strong> mở khóa kết cục riêng!
+            </div>
+          </div>
+          <div class="dino-result-actions">
+            <button type="button" id="dino-start-btn" class="ascii-btn">
+              [ BẮT ĐẦU CHƠI ]
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ==========================================
+         1. TRẠNG THÁI & DỮ LIỆU HÌNH ASCII
+         ========================================== */
+      const TARGET_CODE = "1412";
+      // Đặt file .mp3 cùng thư mục với index.html rồi điền đúng tên file vào đây (VD: "music.mp3"):
+      const INTRO_BG_MUSIC_URL = "audio/cotb.mp3";
+      // Nhạc nền trong mini-game (đặt file cùng thư mục với index.html hoặc dán link trực tiếp):
+      const GAME_RUN_MUSIC_URL = "audio/My Ordinary Life but slowed at best part - Eve00x.mp3";
+      const GAME_BOSS_MUSIC_URL = "audio/You wanted this - Just a friendly Crusader.mp3";
+      // Dán link ảnh trực tiếp, tên file ảnh (VD: "chan-ga.jpg"), data URL, hoặc link chia sẻ Google Drive vào đây:
+      const EASTER_EGG_IMAGE_URL =
+        "https://drive.google.com/file/d/1ADTne4hOiIIUO7p8MyhbwwmvQXiFcLI_/view?usp=drive_link";
+      // Dán link chia sẻ Google Drive của file âm thanh (.m4a) hoặc đường dẫn file âm thanh trực tiếp vào đây:
+      const CAT_AUDIO_URL =
+        "https://drive.google.com/file/d/10EQhS2ncx9mxXYHSpl_QjhVG48xldQ0E/view";
+      let digits = [0, 0, 0, 0];
+      let introStarLaunched = false;
+      let treeStarLanded = false;
+      let treeGiftDropped = false;
+      let isUnlocked = false;
+      let isOpened = false;
+      let snowCleared = false;
+      let flipCardRendered = false;
+      let easterEggUnlocked = false;
+      let easterEggRevealed = false;
+      let easterPhotoRendered = false;
+      let catUnlocked = false;
+      let catFound = false;
+
+      // Tính số ngày quen nhau từ 26/10/2025 đến ngày hiện tại
+      function getDaysTogether() {
+        const startUtc = Date.UTC(2025, 9, 26); // 26/10/2025
+        const now = new Date();
+        const todayUtc = Date.UTC(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate(),
+        );
+        const msPerDay = 1000 * 60 * 60 * 24;
+        return Math.max(0, Math.floor((todayUtc - startUtc) / msPerDay));
+      }
+
+      const daysTogether = getDaysTogether();
+
+      // Dữ liệu các mặt thẻ (có thể thêm thẻ thứ 3, 4 vào mảng này)
+      const CARDS_DATA = [
+        {
+          badge: "[ THẺ 1 / 2 ]",
+          html: `
+            <strong style="color:#ffd166;">Chúc mừng sinh nhật 14/12!</strong><br>
+            Chúc con tuổi mới luôn vui vẻ, ăn nhiều chóng lớn<br>
+            và cho chú cắn thật nhiều nhaaaaa!
+          `,
+          footer: "[ Chạm vào thẻ để lật mặt sau -> ]",
+        },
+        {
+          badge: "[ THẺ 2 / 2 ]",
+          html: `
+            Tính đến hôm nay chúng ta đã chơi với nhau được<br>
+            <span class="highlight-days">${daysTogether} NGÀY</span><br>
+            Cảm ơn con vì đã luôn chơi với chú!
+            <span class="card-egg-hint">Có chân gà ở dưới kìa, đi tìm đi con</span>
+          `,
+          footer: "[ <- Chạm để lật lại thẻ trước ]",
+        },
+      ];
+      let currentCardIndex = 0;
+      let isFlipped = false;
+
+      const bgmToggleBtn = document.getElementById("bgm-toggle-btn");
+      let bgmAudio = null;
+      let bgmActive = false;
+
+      const introStarBtn = document.getElementById("intro-star-btn");
+      const introStarAsciiEl = document.getElementById("intro-star-ascii");
+      const chaseTriggerEl = document.getElementById("chase-trigger");
+      const chaseAsciiEl = document.getElementById("chase-ascii");
+      const treeSectionEl = document.getElementById("tree-section");
+      const bigTreeBtn = document.getElementById("big-tree-btn");
+      const bigTreeArtEl = document.getElementById("big-tree-art");
+      const treeCueEl = document.getElementById("tree-cue");
+      const giftSectionEl = document.getElementById("gift-section");
+      const trailSectionEl = document.getElementById("trail-section");
+      const secretSectionEl = document.getElementById("secret-section");
+      const giftArtEl = document.getElementById("gift-art");
+      const giftHintEl = document.getElementById("gift-hint");
+      const giftAreaEl = document.getElementById("gift-area");
+      const lockPanelEl = document.getElementById("lock-panel");
+      const scrollCueEl = document.getElementById("scroll-cue");
+      const secretArtEl = document.getElementById("secret-art");
+      const snowMoundEl = document.getElementById("snow-mound");
+      const easterSectionEl = document.getElementById("easter-section");
+      const chickenLegsBtn = document.getElementById("chicken-legs-btn");
+      const easterRevealEl = document.getElementById("easter-reveal");
+      const easterPhotoFrameEl = document.getElementById("easter-photo-frame");
+      const treeCatBtn = document.getElementById("tree-cat-btn");
+      const catAudioBoxEl = document.getElementById("cat-audio-box");
+      const catAudioStatusEl = document.getElementById("cat-audio-status");
+      const catAudioControlsEl = document.getElementById("cat-audio-controls");
+      let catAudioPlayer = null;
+
+      // Hộp quà khi đang khóa
+      const ART_LOCKED = [
+        "     _   _     ",
+        "    ( \\_/ )    ",
+        "   .-'---'-.   ",
+        " +-----+-----+ ",
+        " |    [#]    | ",
+        " +---[LOCK]--+ ",
+        " |     |     | ",
+        " |     |     | ",
+        " +-----+-----+ ",
+      ].join("\n");
+
+      // Hộp quà sau khi mở khóa (sẵn sàng bấm)
+      const ART_UNLOCKED = [
+        "  *  _   _  *  ",
+        "    ( \\_/ )    ",
+        "   .-'---'-.   ",
+        " +-----+-----+ ",
+        " |     |     | ",
+        " +-----+-----+ ",
+        " |     |     | ",
+        " |     |     | ",
+        " +-----+-----+ ",
+      ].join("\n");
+
+      // Chữ HAPPY BIRTHDAY sau khi mở hộp quà
+      const ART_OPENED = [
+        "#   #   #   ####  ####  #   #",
+        "#   #  # #  #   # #   #  # # ",
+        "##### ##### ####  ####    #  ",
+        "#   # #   # #     #       #  ",
+        "#   # #   # #     #       #  ",
+        "                             ",
+        "###  ### ###  ### #  # ###   ##  # #",
+        "#  #  #  #  #  #  #  # #  # #  # # #",
+        "###   #  ###   #  #### #  # ####  # ",
+        "#  #  #  # #   #  #  # #  # #  #  # ",
+        "###  ### #  #  #  #  # ###  #  #  # ",
+      ].join("\n");
+
+      // Đống tuyết che gợi ý ở cuối trang
+      const SECRET_COVERED = [
+        "      . * ~ * . * ~ .      ",
+        "   ~ * ~  [ 1 ? 1 ? ]  ~   ",
+        " * ~ * ~ * ~ * ~ * ~ * ~ * ",
+        "---------------------------",
+        " [ Chạm vào để phủi tuyết ]",
+      ].join("\n");
+
+      function buildIntroStarHtml(showCta = true) {
+        const cta = showCta
+          ? `<span class="ascii-star-cta">hãy chạm vào đây</span>`
+          : "                ";
+        return [
+          "                 ★                 ",
+          "                / \\                ",
+          "               /   \\               ",
+          "              /     \\              ",
+          "             /       \\             ",
+          "*-----------'         '-----------*",
+          "  \\                             /  ",
+          `    \\     ${cta}    /    `,
+          "      \\                     /      ",
+          "      /        _____        \\      ",
+          "     /     _.-'     '-._     \\     ",
+          "    /  _.-'             '-._  \\    ",
+          "   /_-'                     '-_\\   ",
+          "  *                             *  ",
+        ].join("\n");
+      }
+
+      introStarAsciiEl.innerHTML = buildIntroStarHtml(true);
+
+      // Hoạt ảnh ASCII: Thỏ chạy trước (trái), Mèo đuổi theo (phải), mặt đất trôi sang phải để tạo cảm giác chạy về bên trái
+      const CHASE_FRAMES = [
+        {
+          rLegs: "/    \\",
+          cTail: "~",
+          cLegs: "/     \\",
+          ground: "-  .  -  .  -  .  -  .  -  .",
+        },
+        {
+          rLegs: " \\  / ",
+          cTail: ")",
+          cLegs: " \\   / ",
+          ground: ".  -  .  -  .  -  .  -  .  -",
+        },
+        {
+          rLegs: "/   / ",
+          cTail: "~",
+          cLegs: "/    / ",
+          ground: " -  .  -  .  -  .  -  .  -  ",
+        },
+        {
+          rLegs: " \\  \\ ",
+          cTail: "^",
+          cLegs: " \\   \\ ",
+          ground: "  .  -  .  -  .  -  .  -  . ",
+        },
+      ];
+      let chaseFrameIdx = 0;
+
+      function renderChaseAscii() {
+        const fr = CHASE_FRAMES[chaseFrameIdx % CHASE_FRAMES.length];
+        const re = (t) => `<span class="chase-rabbit-ear">${t}</span>`;
+        const rb = (t) => `<span class="chase-rabbit">${t}</span>`;
+        const ct = (t) => `<span class="chase-cat">${t}</span>`;
+        const gr = (t) => `<span class="chase-ground">${t}</span>`;
+
+        chaseAsciiEl.innerHTML = [
+          `  ${re("(\\(\\")}          ${ct("/\\_/\\")}     `,
+          ` ${rb("(o.  )__")}      ${ct(`(o.  )___${fr.cTail}`)} `,
+          `  ${rb("\\_____/")}${re("o")}      ${ct("\\______/")}  `,
+          `  ${rb(fr.rLegs)}        ${ct(fr.cLegs)}   `,
+          `${gr(fr.ground)}`,
+        ].join("\n");
+      }
+
+      renderChaseAscii();
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setInterval(() => {
+          chaseFrameIdx = (chaseFrameIdx + 1) % CHASE_FRAMES.length;
+          renderChaseAscii();
+        }, 190);
+      }
+
+      function buildBigTreeHtml(withGift, showStar = true) {
+        const starCls = showStar ? "tree-star is-landed" : "tree-star is-waiting";
+        const s = (ch, isTop = false) =>
+          `<span class="${starCls}"${isTop ? ' id="tree-star-top"' : ""}>${ch}</span>`;
+        const r = (ch) => `<span class="tree-ornament">${ch}</span>`;
+        const t = (ch) => `<span class="tree-trunk">${ch}</span>`;
+        const g = (ch) => `<span class="tree-gift-slot" id="tree-gift-slot">${ch}</span>`;
+
+        const lines = [
+          `             ${s("★", true)}             `,
+          `            ${s("/|\\")}            `,
+          `           /* *\\           `,
+          `          / ${r("o")}   \\          `,
+          `         /*   *  \\         `,
+          `        /  ${r("o")}   ${r("o")}  \\        `,
+          `       /__*_____*__\\       `,
+          `        /   ${r("o")}   * \\        `,
+          `       /*   *   *  \\       `,
+          withGift
+            ? `      / ${r("o")}  ${g("+---+")}  ${r("o")} \\      `
+            : `      / ${r("o")}  * * *  ${r("o")} \\      `,
+          withGift
+            ? `     /  *  ${g("|[#]|")}  *  \\     `
+            : `     /  *  * * *  *  \\     `,
+          withGift
+            ? `    / ${r("o")}    ${g("+---+")}   ${r("o")}   \\    `
+            : `    / ${r("o")}   * * *   ${r("o")}   \\    `,
+          `   /__*_____*_____*____\\   `,
+          `     /  ${r("o")}     *     ${r("o")}\\     `,
+          `    /*    *   ${r("o")}   *   \\    `,
+          `   /  ${r("o")}   *   *   *   ${r("o")}\\   `,
+          `  /*   *     ${r("o")}     *   *\\  `,
+          ` /____*_____*_____*______\\ `,
+          `           ${t("|   |")}           `,
+          `           ${t("|___|")}           `,
+        ];
+        return lines.join("\n");
+      }
+
+      bigTreeArtEl.innerHTML = buildBigTreeHtml(true, false);
+
+      const CHICKEN_LEGS_ART = [
+        "               || ||",
+        "              _||_||",
+      ].join("\n");
+
+      const TREE_CAT_ART = [
+        " /\\_/\\",
+        "( o.o )",
+        " > ^ <",
+      ].join("\n");
+
+      chickenLegsBtn.textContent = CHICKEN_LEGS_ART;
+      treeCatBtn.textContent = TREE_CAT_ART;
+
+      // Tờ lịch lộ ra sau khi phủi tuyết
+      const SECRET_REVEALED = [
+        "  +---------------------+  ",
+        "  |      THÁNG  12      |  ",
+        "  |---------------------|  ",
+        "  |     NGÀY:  [14]     |  ",
+        "  |   MẬT MÃ: 1 4 1 2   |  ",
+        "  +---------------------+  ",
+      ].join("\n");
+
+      /* ==========================================
+         2. KHỞI TẠO KHUNG THẺ LẬT & TƯƠNG TÁC
+         ========================================== */
+      function bindActivate(element, handler) {
+        element.addEventListener("click", handler);
+        element.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handler(e);
+          }
+        });
+      }
+
+      function renderFlipCardContainer() {
+        if (flipCardRendered || CARDS_DATA.length === 0) return;
+        flipCardRendered = true;
+
+        const frontData = CARDS_DATA[0];
+        const backData = CARDS_DATA[1] || CARDS_DATA[0];
+
+        giftHintEl.innerHTML = `
+          <div class="flip-scene" id="flip-scene" role="button" tabindex="0" aria-label="Thẻ chúc mừng, chạm để lật thẻ">
+            <div class="flip-card" id="flip-card">
+              <div class="card-face card-front" id="card-front">
+                <div class="card-badge">${frontData.badge}</div>
+                <div class="card-body">${frontData.html}</div>
+                <div class="card-footer">${frontData.footer}</div>
+              </div>
+              <div class="card-face card-back" id="card-back">
+                <div class="card-badge">${backData.badge}</div>
+                <div class="card-body">${backData.html}</div>
+                <div class="card-footer">${backData.footer}</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const flipScene = document.getElementById("flip-scene");
+        const flipCard = document.getElementById("flip-card");
+
+        bindActivate(flipScene, (e) => {
+          e.stopPropagation();
+          if (CARDS_DATA.length < 2) return;
+
+          isFlipped = !isFlipped;
+          currentCardIndex = (currentCardIndex + 1) % CARDS_DATA.length;
+
+          const nextData = CARDS_DATA[currentCardIndex];
+          const targetFace = isFlipped
+            ? document.getElementById("card-back")
+            : document.getElementById("card-front");
+
+          targetFace.querySelector(".card-badge").textContent = nextData.badge;
+          targetFace.querySelector(".card-body").innerHTML = nextData.html;
+          targetFace.querySelector(".card-footer").textContent =
+            nextData.footer;
+
+          flipCard.classList.toggle("is-flipped", isFlipped);
+
+          if (currentCardIndex === 1 && !easterEggUnlocked) {
+            easterEggUnlocked = true;
+            updateUI();
+          }
+        });
+      }
+
+      function updateUI() {
+        if (!isUnlocked) {
+          giftArtEl.textContent = ART_LOCKED;
+          giftArtEl.style.color = "#9ec1e6";
+        } else if (!isOpened) {
+          giftArtEl.textContent = ART_UNLOCKED;
+          giftArtEl.style.color = "#ffd166";
+          giftHintEl.textContent = ">>> Chạm vào hộp quà để mở! <<<";
+          giftHintEl.style.color = "#72efdd";
+          giftAreaEl.setAttribute("aria-label", "Chạm vào hộp quà để mở");
+          giftAreaEl.classList.add("shake");
+          scrollCueEl.classList.add("is-hidden");
+        } else {
+          giftArtEl.textContent = ART_OPENED;
+          giftArtEl.style.color = "#ff7b9c";
+          giftAreaEl.classList.add("is-opened");
+          giftAreaEl.removeAttribute("role");
+          giftAreaEl.removeAttribute("tabindex");
+          giftAreaEl.removeAttribute("aria-label");
+          scrollCueEl.classList.add("is-hidden");
+          renderFlipCardContainer();
+        }
+
+        secretArtEl.textContent = snowCleared
+          ? SECRET_REVEALED
+          : SECRET_COVERED;
+        secretArtEl.style.color = snowCleared ? "#ffd166" : "#dbe9f6";
+        if (snowCleared) {
+          snowMoundEl.classList.add("is-cleared");
+          snowMoundEl.setAttribute(
+            "aria-label",
+            "Gợi ý đã mở: Tháng 12, Ngày 14, Mật mã 1412",
+          );
+        }
+
+        easterSectionEl.classList.toggle("is-hidden", !easterEggUnlocked);
+        treeCatBtn.classList.toggle("is-hidden", !catUnlocked || catFound);
+      }
+
+      function getDriveFileId(url) {
+        const matchPath = url.match(
+          /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/,
+        );
+        if (matchPath) return matchPath[1];
+        const matchQuery = url.match(
+          /drive\.google\.com\/(?:open|uc|thumbnail)\?.*?id=([a-zA-Z0-9_-]+)/,
+        );
+        if (matchQuery) return matchQuery[1];
+        return null;
+      }
+
+      function buildImageCandidates(rawUrl) {
+        const driveId = getDriveFileId(rawUrl);
+        if (driveId) {
+          return [
+            `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`,
+            `https://lh3.googleusercontent.com/d/${driveId}=w1600`,
+            `https://drive.google.com/uc?export=view&id=${driveId}`,
+          ];
+        }
+        return [rawUrl];
+      }
+
+      function renderEasterPhoto() {
+        if (easterPhotoRendered) return;
+        easterPhotoRendered = true;
+
+        const imgSrc = EASTER_EGG_IMAGE_URL.trim();
+        if (imgSrc) {
+          const candidates = buildImageCandidates(imgSrc);
+          let candidateIndex = 0;
+
+          const img = document.createElement("img");
+          img.className = "easter-photo";
+          img.alt = "Bức hình bất ngờ";
+          img.referrerPolicy = "no-referrer";
+
+          img.addEventListener("error", () => {
+            candidateIndex += 1;
+            if (candidateIndex < candidates.length) {
+              img.src = candidates[candidateIndex];
+            } else {
+              easterPhotoFrameEl.innerHTML = `
+                <div class="easter-photo-placeholder">
+                  <strong>[ Không tải được ảnh ]</strong>
+                  <span>Nếu dùng link Google Drive, hãy bật quyền chia sẻ <em>"Bất kỳ ai có đường liên kết"</em> (Người xem).</span>
+                </div>
+              `;
+            }
+          });
+
+          img.src = candidates[0];
+          easterPhotoFrameEl.replaceChildren(img);
+        } else {
+          easterPhotoFrameEl.innerHTML = `
+            <div class="easter-photo-placeholder">
+              <strong>[ Khung ảnh trống ]</strong>
+              <span>Dán đường dẫn ảnh hoặc link Google Drive vào biến <code>EASTER_EGG_IMAGE_URL</code> trong mã nguồn.<br />Khung tự động căn khớp mọi tỷ lệ ảnh.</span>
+            </div>
+          `;
+        }
+      }
+
+      // Bấm nút [+] / [-] trên ổ khóa
+      const dialButtons = document.querySelectorAll(".ascii-btn[data-idx]");
+      dialButtons.forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (isUnlocked) return;
+
+          const idx = Number(btn.dataset.idx);
+          const dir = Number(btn.dataset.dir);
+          digits[idx] = (digits[idx] + dir + 10) % 10;
+          document.getElementById(`d-${idx}`).textContent = digits[idx];
+
+          if (digits.join("") === TARGET_CODE) {
+            isUnlocked = true;
+            lockPanelEl.style.borderColor = "#72efdd";
+            const lockTitle = lockPanelEl.querySelector(".lock-title");
+            lockTitle.textContent = "* MẬT MÃ CHÍNH XÁC! *";
+            lockTitle.style.color = "#72efdd";
+            dialButtons.forEach((b) => {
+              b.disabled = true;
+            });
+            updateUI();
+          }
+        });
+      });
+
+      // Bấm vào hộp quà
+      bindActivate(giftAreaEl, (e) => {
+        e.stopPropagation();
+        if (!isUnlocked) {
+          giftAreaEl.classList.remove("shake");
+          void giftAreaEl.offsetWidth;
+          giftAreaEl.classList.add("shake");
+          giftHintEl.textContent =
+            "Chưa mở khóa! Kéo xuống cuối trang tìm gợi ý nhé.";
+          giftHintEl.style.color = "#ff7b9c";
+          return;
+        }
+
+        if (!isOpened) {
+          isOpened = true;
+          lockPanelEl.style.display = "none";
+          updateUI();
+        }
+      });
+
+      // Bấm phủi tuyết ở cuối trang
+      bindActivate(snowMoundEl, () => {
+        if (!snowCleared) {
+          snowCleared = true;
+          updateUI();
+        }
+      });
+
+      let bgmLoadError = false;
+
+      function updateBgmButton() {
+        if (bgmLoadError) {
+          bgmToggleBtn.textContent = `[ ♪ THIẾU ${INTRO_BG_MUSIC_URL.trim() || "FILE"} ]`;
+          bgmToggleBtn.classList.add("is-muted");
+          return;
+        }
+        if (!bgmAudio) return;
+        const isPlaying = !bgmAudio.paused;
+        bgmToggleBtn.textContent = isPlaying
+          ? "[ ♪ NHẠC: BẬT ]"
+          : "[ ♪ NHẠC: TẮT ]";
+        bgmToggleBtn.classList.toggle("is-muted", !isPlaying);
+      }
+
+      function startBgMusic() {
+        const musicUrl = INTRO_BG_MUSIC_URL.trim();
+        bgmToggleBtn.classList.remove("is-hidden");
+
+        if (!musicUrl) {
+          bgmLoadError = true;
+          updateBgmButton();
+          return;
+        }
+
+        if (!bgmAudio) {
+          bgmLoadError = false;
+          bgmAudio = new Audio(encodeURI(musicUrl));
+          bgmAudio.loop = true;
+          bgmAudio.volume = 0.55;
+          bgmAudio.addEventListener("play", () => {
+            bgmLoadError = false;
+            updateBgmButton();
+          });
+          bgmAudio.addEventListener("pause", updateBgmButton);
+          bgmAudio.addEventListener("error", () => {
+            bgmLoadError = true;
+            updateBgmButton();
+          });
+        }
+
+        bgmActive = true;
+        bgmAudio
+          .play()
+          .then(() => {
+            updateBgmButton();
+          })
+          .catch(() => {
+            updateBgmButton();
+          });
+      }
+
+      function pauseBgMusic() {
+        if (bgmAudio && !bgmAudio.paused) {
+          bgmAudio.pause();
+        }
+      }
+
+      bgmToggleBtn.addEventListener("click", () => {
+        if (bgmLoadError) {
+          bgmLoadError = false;
+          bgmAudio = null;
+          startBgMusic();
+          return;
+        }
+        if (!bgmAudio) return;
+        if (bgmAudio.paused) {
+          bgmAudio.play().catch(() => {
+            updateBgmButton();
+          });
+        } else {
+          bgmAudio.pause();
+        }
+      });
+
+      // Chạm vào ngôi sao mở đầu: phát nhạc nền MP3, sao rơi từ từ, thu nhỏ và đáp lên đỉnh cây thông
+      introStarBtn.addEventListener("click", () => {
+        if (introStarLaunched) return;
+        introStarLaunched = true;
+        startBgMusic();
+
+        const startRect = introStarAsciiEl.getBoundingClientRect();
+        const reducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+        // Hiện màn hình cây thông (các phần dưới hộp quà vẫn khóa ẩn)
+        treeSectionEl.classList.remove("is-stage-hidden");
+        treeCueEl.classList.add("is-hidden");
+
+        if (reducedMotion) {
+          introStarBtn.classList.add("is-launched");
+          treeStarLanded = true;
+          bigTreeArtEl.innerHTML = buildBigTreeHtml(true, true);
+          treeCueEl.classList.remove("is-hidden");
+          treeSectionEl.scrollIntoView({ behavior: "auto", block: "start" });
+          return;
+        }
+
+        // Tính tọa độ đỉnh cây thông sau khi cuộn xuống #tree-section
+        const treeSecRect = treeSectionEl.getBoundingClientRect();
+        const starTopEl = document.getElementById("tree-star-top");
+        const starTopRect = starTopEl.getBoundingClientRect();
+
+        const destCenterX = starTopRect.left + starTopRect.width / 2;
+        const destCenterY =
+          starTopRect.top - treeSecRect.top + starTopRect.height / 2;
+
+        const startCenterX = startRect.left + startRect.width / 2;
+        const startCenterY = startRect.top + startRect.height / 2;
+
+        // Tạo bản sao ngôi sao ASCII bay trên lớp cố định
+        const clone = introStarAsciiEl.cloneNode(true);
+        clone.removeAttribute("id");
+        clone.innerHTML = buildIntroStarHtml(false);
+        clone.classList.add("flying-star");
+        clone.style.animation = "none";
+        clone.style.left = `${startRect.left}px`;
+        clone.style.top = `${startRect.top}px`;
+        clone.style.width = `${startRect.width}px`;
+        clone.style.height = `${startRect.height}px`;
+        document.body.appendChild(clone);
+
+        introStarBtn.classList.add("is-launched");
+
+        // Cuộn mượt xuống màn hình cây thông cùng lúc ngôi sao rơi
+        const targetScrollY = treeSectionEl.offsetTop;
+        window.scrollTo({ top: targetScrollY, behavior: "smooth" });
+
+        const dx = destCenterX - startCenterX;
+        const dy = destCenterY - startCenterY;
+        const finalScale = Math.max(
+          0.07,
+          (starTopRect.width * 1.45) / startRect.width
+        );
+
+        const anim = clone.animate(
+          [
+            {
+              transform: "translate(0px, 0px) scale(1) rotate(0deg)",
+              opacity: 1,
+            },
+            {
+              transform: `translate(${dx * 0.45}px, ${dy * 0.45}px) scale(0.55) rotate(180deg)`,
+              opacity: 1,
+              offset: 0.55,
+            },
+            {
+              transform: `translate(${dx}px, ${dy}px) scale(${finalScale}) rotate(360deg)`,
+              opacity: 0.95,
+            },
+          ],
+          {
+            duration: 1350,
+            easing: "cubic-bezier(0.32, 0.08, 0.24, 1)",
+            fill: "forwards",
+          }
+        );
+
+        anim.onfinish = () => {
+          clone.remove();
+          treeStarLanded = true;
+          bigTreeArtEl.innerHTML = buildBigTreeHtml(true, true);
+          treeCueEl.classList.remove("is-hidden");
+        };
+      });
+
+      // Chạm vào cây thông lớn để làm rơi hộp quà và mở khóa các phần bên dưới
+      bindActivate(bigTreeBtn, () => {
+        if (!treeStarLanded || treeGiftDropped) return;
+        treeGiftDropped = true;
+
+        bigTreeBtn.classList.add("is-dropped", "shake");
+        bigTreeBtn.removeAttribute("role");
+        bigTreeBtn.removeAttribute("tabindex");
+        bigTreeBtn.removeAttribute("aria-label");
+        treeCueEl.classList.add("is-hidden");
+
+        const treeGiftSlot = document.getElementById("tree-gift-slot");
+        if (treeGiftSlot) {
+          treeGiftSlot.classList.add("is-falling");
+        }
+
+        const delayMs = window.matchMedia("(prefers-reduced-motion: reduce)")
+          .matches
+          ? 50
+          : 650;
+
+        setTimeout(() => {
+          bigTreeArtEl.innerHTML = buildBigTreeHtml(false, true);
+          giftSectionEl.classList.remove("is-stage-hidden");
+          trailSectionEl.classList.remove("is-stage-hidden");
+          secretSectionEl.classList.remove("is-stage-hidden");
+          giftSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, delayMs);
+      });
+
+      // Nút cuộn mượt lên lại khu vực hộp quà & ổ khóa
+      document.getElementById("back-top-btn").addEventListener("click", () => {
+        giftSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      // Chạm vào chân gà để xổ ra bức hình bất ngờ & mở khóa chú mèo dưới gốc cây thông
+      chickenLegsBtn.addEventListener("click", () => {
+        easterEggRevealed = !easterEggRevealed;
+        if (easterEggRevealed) {
+          renderEasterPhoto();
+          if (!catUnlocked) {
+            catUnlocked = true;
+            updateUI();
+          }
+        }
+        easterRevealEl.classList.toggle("is-open", easterEggRevealed);
+        chickenLegsBtn.setAttribute("aria-expanded", String(easterEggRevealed));
+        if (easterEggRevealed) {
+          setTimeout(() => {
+            easterRevealEl.scrollIntoView({
+              behavior: "smooth",
+              block: "nearest",
+            });
+          }, 120);
+        }
+      });
+
+      function showDriveAudioPlayer(driveId) {
+        catAudioStatusEl.textContent = "♪ Chạm nút phát bên dưới để nghe nhé:";
+
+        const iframe = document.createElement("iframe");
+        iframe.className = "cat-audio-embed";
+        iframe.src = `https://drive.google.com/file/d/${driveId}/preview`;
+        iframe.allow = "autoplay";
+        iframe.title = "Trình phát âm thanh Google Drive";
+
+        const openLink = document.createElement("a");
+        openLink.className = "cat-audio-link";
+        openLink.href = `https://drive.google.com/file/d/${driveId}/view`;
+        openLink.target = "_blank";
+        openLink.rel = "noopener noreferrer";
+        openLink.textContent = "Mở file âm thanh trực tiếp nếu không phát được";
+
+        catAudioControlsEl.replaceChildren(iframe, openLink);
+      }
+
+      function playCatAudio() {
+        catAudioBoxEl.classList.remove("is-hidden");
+        const rawUrl = CAT_AUDIO_URL.trim();
+
+        if (!rawUrl) {
+          catAudioStatusEl.textContent =
+            "[ Chưa có file âm thanh — dán link Google Drive (.m4a) vào biến CAT_AUDIO_URL ]";
+          catAudioControlsEl.replaceChildren();
+          return;
+        }
+
+        const driveId = getDriveFileId(rawUrl);
+        if (driveId) {
+          // Google Drive chặn stream <audio> trực tiếp trên nhiều trình duyệt; dùng trình phát nhúng chính thức của Drive
+          showDriveAudioPlayer(driveId);
+          return;
+        }
+
+        if (catAudioPlayer) {
+          catAudioPlayer.pause();
+        }
+
+        const audio = new Audio();
+        audio.preload = "auto";
+        catAudioPlayer = audio;
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "ascii-btn";
+        toggleBtn.textContent = "[ || TẠM DỪNG ]";
+        toggleBtn.addEventListener("click", () => {
+          if (audio.paused) {
+            audio.play().catch(() => {});
+          } else {
+            audio.pause();
+          }
+        });
+
+        audio.addEventListener("playing", () => {
+          catAudioStatusEl.textContent = "♪ Đang phát âm thanh bí mật...";
+          toggleBtn.textContent = "[ || TẠM DỪNG ]";
+          catAudioControlsEl.replaceChildren(toggleBtn);
+        });
+
+        audio.addEventListener("pause", () => {
+          if (!audio.ended) {
+            catAudioStatusEl.textContent = "♪ Đã tạm dừng âm thanh";
+            toggleBtn.textContent = "[ > PHÁT TIẾP ]";
+          }
+        });
+
+        audio.addEventListener("ended", () => {
+          catAudioStatusEl.textContent = "♪ Đã phát xong!";
+          toggleBtn.textContent = "[ > PHÁT LẠI ]";
+        });
+
+        audio.addEventListener("error", () => {
+          catAudioStatusEl.textContent =
+            "[ Không tải được file âm thanh — kiểm tra lại đường dẫn ]";
+          catAudioControlsEl.replaceChildren();
+        });
+
+        catAudioStatusEl.textContent = "♪ Đang tải âm thanh...";
+        catAudioControlsEl.replaceChildren(toggleBtn);
+
+        audio.src = rawUrl;
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {
+            catAudioStatusEl.textContent = "♪ Bấm nút bên dưới để phát:";
+            toggleBtn.textContent = "[ > PHÁT ÂM THANH ]";
+          });
+        }
+      }
+
+      // Chạm vào chú mèo: tạm dừng nhạc nền MP3, chú mèo biến mất và phát file âm thanh từ Google Drive (.m4a)
+      treeCatBtn.addEventListener("click", () => {
+        if (catFound) return;
+        catFound = true;
+        pauseBgMusic();
+        updateUI();
+        playCatAudio();
+      });
+
+
+      /* ==========================================
+         2.5. MINI-GAME DINO RUN:  Snow Hunting
+         ========================================== */
+      const dinoOverlayEl = document.getElementById("dino-overlay");
+      const dinoCanvasWrapEl = document.getElementById("dino-canvas-wrap");
+      const dinoCanvas = document.getElementById("dino-canvas");
+      const dinoCtx = dinoCanvas.getContext("2d");
+      const dinoScoreEl = document.getElementById("dino-score");
+      const dinoHiEl = document.getElementById("dino-hi");
+      const dinoBuffEl = document.getElementById("dino-buff");
+      const dinoLivesEl = document.getElementById("dino-lives");
+      const dinoNeckEl = document.getElementById("dino-neck");
+      const dinoBgmBtn = document.getElementById("dino-bgm-btn");
+      const dinoSfxBtn = document.getElementById("dino-sfx-btn");
+      const dinoSettingsBtn = document.getElementById("dino-settings-btn");
+      const dinoSettingsModalEl = document.getElementById("dino-settings-modal");
+      const dinoSettingsCloseBtn = document.getElementById("dino-settings-close-btn");
+      const dinoBgmVolSlider = document.getElementById("dino-bgm-vol-slider");
+      const dinoBgmVolValEl = document.getElementById("dino-bgm-vol-val");
+      const dinoSfxVolSlider = document.getElementById("dino-sfx-vol-slider");
+      const dinoSfxVolValEl = document.getElementById("dino-sfx-vol-val");
+      const dinoTopExitBtn = document.getElementById("dino-top-exit-btn");
+      const dinoStartModalEl = document.getElementById("dino-start-modal");
+      const dinoStartBtn = document.getElementById("dino-start-btn");
+      const dinoResultModalEl = document.getElementById("dino-result-modal");
+      const dinoResultTitleEl = dinoResultModalEl.querySelector(".dino-result-title");
+      const dinoResultStatsEl = document.getElementById("dino-result-stats");
+      const dinoRetryBtn = document.getElementById("dino-retry-btn");
+      const dinoExitBtn = document.getElementById("dino-exit-btn");
+
+      let dinoOpen = false;
+      let dinoSettingsOpen = false;
+      let dinoRafId = null;
+      let dinoBgmEnabled = true;
+      let dinoBgmVolume = 0.2; // Mặc định 20% cho cả music1 và music2
+      let dinoSfxVolume = 1.0;
+      let dinoRunAudio = null;
+      let dinoBossAudio = null;
+      let dinoCurrentTrack = "none"; // "none" | "run" | "boss"
+      let dinoSfxEnabled = true;
+      let dinoAudioCtx = null;
+
+      function applyDinoBgmVolume() {
+        if (dinoRunAudio) dinoRunAudio.volume = dinoBgmVolume;
+        if (dinoBossAudio) dinoBossAudio.volume = dinoBgmVolume;
+      }
+
+      function getDinoTrackAudio(track) {
+        const url = (
+          track === "boss" ? GAME_BOSS_MUSIC_URL : GAME_RUN_MUSIC_URL
+        ).trim();
+        if (!url) return null;
+        if (track === "boss") {
+          if (!dinoBossAudio) {
+            dinoBossAudio = new Audio(encodeURI(url));
+            dinoBossAudio.loop = true;
+            dinoBossAudio.volume = dinoBgmVolume;
+          }
+          return dinoBossAudio;
+        }
+        if (!dinoRunAudio) {
+          dinoRunAudio = new Audio(encodeURI(url));
+          dinoRunAudio.loop = true;
+          dinoRunAudio.volume = dinoBgmVolume;
+        }
+        return dinoRunAudio;
+      }
+
+      function stopDinoBgm() {
+        if (dinoRunAudio && !dinoRunAudio.paused) dinoRunAudio.pause();
+        if (dinoBossAudio && !dinoBossAudio.paused) dinoBossAudio.pause();
+        dinoCurrentTrack = "none";
+      }
+
+      function getDesiredDinoTrack() {
+        // Chỉ phát music1/music2 sau khi người chơi bấm Bắt đầu chơi (mode === "playing")
+        if (!dinoOpen || !dinoBgmEnabled || dinoState.mode !== "playing") {
+          return "none";
+        }
+        const isBoss =
+          dinoState.catDefeatCount % 5 === 4 ||
+          dinoState.roboCatMs > 0 ||
+          (dinoState.bossUltPhase !== "none" &&
+            dinoState.bossUltPhase !== "ending_happy" &&
+            dinoState.bossUltPhase !== "ending_bad");
+        return isBoss ? "boss" : "run";
+      }
+
+      function syncDinoBgm(forceRestart = false) {
+        const desired = getDesiredDinoTrack();
+        if (desired === "none") {
+          stopDinoBgm();
+          return;
+        }
+        if (!forceRestart && desired === dinoCurrentTrack) {
+          const active = getDinoTrackAudio(desired);
+          if (active && active.paused) {
+            active.play().catch(() => {});
+          }
+          return;
+        }
+
+        const prev = dinoCurrentTrack;
+        dinoCurrentTrack = desired;
+        const other = desired === "boss" ? dinoRunAudio : dinoBossAudio;
+        if (other && !other.paused) {
+          other.pause();
+        }
+
+        const nextAudio = getDinoTrackAudio(desired);
+        if (nextAudio) {
+          if (forceRestart || (desired === "boss" && prev !== "boss")) {
+            try {
+              nextAudio.currentTime = 0;
+            } catch (err) {
+              // Bỏ qua nếu audio chưa tải xong metadata
+            }
+          }
+          nextAudio.play().catch(() => {});
+        }
+      }
+      let dinoHiScore = 0;
+
+      try {
+        dinoHiScore = Number(localStorage.getItem("rabbit_chase_hi") || 0) || 0;
+      } catch (err) {
+        dinoHiScore = 0;
+      }
+
+      const dinoState = {
+        mode: "ready", // "ready" | "playing" | "catching" | "gameover"
+        w: 480,
+        h: 240,
+        groundY: 200,
+        score: 0,
+        lastMilestone: 0,
+        lastCrossMilestone: 0,
+        speed: 4.0,
+        speedModifier: 0,
+        chickenCount: 0,
+        lives: 0,
+        invincibleMs: 0,
+        ufoMs: 0,
+        ufoTime: 0,
+        carMs: 0,
+        catRespawnMs: 0,
+        catSpikeMs: 6000,
+        catFlingMs: 0,
+        catDefeatCount: 0,
+        roboCatMs: 0,
+        bossUltPhase: "none", // "none" | "telegraph" | "dash" | "mega" | "beam_charge" | "beam_fire" | "santa_punch"
+        bossUltMs: 0,
+        bossUltDashHit: false,
+        nextFireballIn: 36,
+        santaGifts: 0,
+        santaShielded: false,
+        angelShielded: false,
+        santaX: 0,
+        santaY: 0,
+        nextSantaGiftMs: 0,
+        lastSantaWasBomb: false,
+        beamGraceMs: 0,
+        rabbitPieces: 0,
+        catPieces: 0,
+        necklaceWinner: null, // "rabbit" | "cat"
+        necklaceStole: false,
+        necklaceAnimMs: 0,
+        endingTimerMs: 0,
+        isHoldingJump: false,
+        groundOffset: 0,
+        animTimer: 0,
+        frameToggle: 0,
+        rabbit: {
+          x: 250,
+          y: 0,
+          vy: 0,
+          w: 36,
+          h: 30,
+          onGround: true,
+        },
+        cat: {
+          x: 410,
+          y: 0,
+          vy: 0,
+          onGround: true,
+          catchStartX: 410,
+          catchProgress: 0,
+        },
+        obstacles: [],
+        items: [],
+        smashed: [],
+        shockwaves: [],
+        floatTexts: [],
+        nextSpawnIn: 52,
+        nextItemIn: 95,
+        flakes: [],
+      };
+
+      function padScore(val) {
+        return String(Math.floor(val)).padStart(5, "0");
+      }
+
+      function updateBuffHud() {
+        dinoBuffEl.classList.remove("is-invincible", "is-ufo", "is-car");
+        if (dinoState.carMs > 0) {
+          const secs = (dinoState.carMs / 1000).toFixed(1);
+          dinoBuffEl.textContent = `★ XE TUẦN LỘC: ${secs}s`;
+          dinoBuffEl.classList.add("is-car");
+        } else if (dinoState.invincibleMs > 0 && dinoState.ufoMs > 0) {
+          const invSecs = (dinoState.invincibleMs / 1000).toFixed(1);
+          const ufoSecs = (dinoState.ufoMs / 1000).toFixed(1);
+          dinoBuffEl.textContent = `★ ${invSecs}s | <=o=> ${ufoSecs}s`;
+          dinoBuffEl.classList.add("is-invincible");
+        } else if (dinoState.invincibleMs > 0) {
+          const secs = (dinoState.invincibleMs / 1000).toFixed(1);
+          dinoBuffEl.textContent = `★ BẤT BẠI: ${secs}s`;
+          dinoBuffEl.classList.add("is-invincible");
+        } else if (dinoState.ufoMs > 0) {
+          const secs = (dinoState.ufoMs / 1000).toFixed(1);
+          dinoBuffEl.textContent = `<=o=> BAY: ${secs}s`;
+          dinoBuffEl.classList.add("is-ufo");
+        } else {
+          dinoBuffEl.textContent = `\\|/: ${dinoState.chickenCount}/4`;
+        }
+        if (dinoLivesEl) {
+          if (
+            dinoState.bossUltPhase === "beam_charge" ||
+            dinoState.bossUltPhase === "beam_fire"
+          ) {
+            dinoLivesEl.textContent = dinoState.santaShielded
+              ? "🎅 ĐÃ CHE CHẮN!"
+              : dinoState.angelShielded
+                ? "◯ VÒNG BẢO HỘ"
+                : `🎁: ${dinoState.santaGifts}/3`;
+          } else {
+            dinoLivesEl.textContent = `†: ${dinoState.lives}/3`;
+          }
+        }
+        if (dinoNeckEl) {
+          dinoNeckEl.textContent = `◈ ${dinoState.rabbitPieces}-${dinoState.catPieces}/4`;
+        }
+      }
+
+      function addFloatText(text, x, y, color) {
+        dinoState.floatTexts.push({
+          text,
+          x,
+          y,
+          color,
+          life: 900,
+          maxLife: 900,
+        });
+      }
+
+      function playSfx(type) {
+        if (!dinoSfxEnabled || dinoSfxVolume <= 0) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!dinoAudioCtx) {
+            dinoAudioCtx = new AudioCtx();
+          }
+          if (dinoAudioCtx.state === "suspended") {
+            dinoAudioCtx.resume().catch(() => {});
+          }
+          const now = dinoAudioCtx.currentTime;
+          const osc = dinoAudioCtx.createOscillator();
+          const gain = dinoAudioCtx.createGain();
+          const master = dinoAudioCtx.createGain();
+          master.gain.setValueAtTime(dinoSfxVolume, now);
+          osc.connect(gain);
+          gain.connect(master);
+          master.connect(dinoAudioCtx.destination);
+
+          if (type === "jump") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(640, now + 0.11);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.start(now);
+            osc.stop(now + 0.13);
+          } else if (type === "point") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.setValueAtTime(880, now + 0.07);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.start(now);
+            osc.stop(now + 0.18);
+          } else if (type === "chicken") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          } else if (type === "roll") {
+            osc.type = "square";
+            osc.frequency.setValueAtTime(420, now);
+            osc.frequency.exponentialRampToValueAtTime(280, now + 0.14);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.start(now);
+            osc.stop(now + 0.16);
+          } else if (type === "invincible") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(523, now);
+            osc.frequency.setValueAtTime(659, now + 0.07);
+            osc.frequency.setValueAtTime(784, now + 0.14);
+            osc.frequency.setValueAtTime(1046, now + 0.21);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+            osc.start(now);
+            osc.stop(now + 0.34);
+          } else if (type === "smash") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(480, now + 0.09);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+            osc.start(now);
+            osc.stop(now + 0.11);
+          } else if (type === "ufo") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(380, now);
+            osc.frequency.exponentialRampToValueAtTime(760, now + 0.12);
+            osc.frequency.exponentialRampToValueAtTime(580, now + 0.2);
+            osc.frequency.exponentialRampToValueAtTime(980, now + 0.32);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+            osc.start(now);
+            osc.stop(now + 0.35);
+          } else if (type === "boom") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(210, now);
+            osc.frequency.exponentialRampToValueAtTime(52, now + 0.3);
+            gain.gain.setValueAtTime(0.13, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+            osc.start(now);
+            osc.stop(now + 0.34);
+          } else if (type === "cross") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(587, now);
+            osc.frequency.setValueAtTime(784, now + 0.08);
+            osc.frequency.setValueAtTime(1174, now + 0.16);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.start(now);
+            osc.stop(now + 0.3);
+          } else if (type === "car") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(140, now);
+            osc.frequency.exponentialRampToValueAtTime(420, now + 0.18);
+            osc.frequency.exponentialRampToValueAtTime(620, now + 0.32);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.start(now);
+            osc.stop(now + 0.36);
+          } else if (type === "robocat") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(110, now);
+            osc.frequency.setValueAtTime(220, now + 0.09);
+            osc.frequency.setValueAtTime(110, now + 0.18);
+            osc.frequency.setValueAtTime(260, now + 0.27);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            osc.start(now);
+            osc.stop(now + 0.45);
+          } else if (type === "caught") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(300, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.25);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now);
+            osc.stop(now + 0.28);
+          }
+        } catch (err) {
+          // Bỏ qua nếu trình duyệt chặn Web Audio
+        }
+      }
+
+      function resizeDinoCanvas() {
+        const rect = dinoCanvasWrapEl.getBoundingClientRect();
+        const w = Math.max(280, Math.floor(rect.width));
+        const h = Math.max(200, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        dinoCanvas.width = Math.floor(w * dpr);
+        dinoCanvas.height = Math.floor(h * dpr);
+        dinoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        dinoState.w = w;
+        dinoState.h = h;
+        dinoState.groundY = h - 38;
+        // Đặt thỏ dịch sang phải hơn để chừa nhiều khoảng trống quan sát phía bên trái
+        dinoState.rabbit.x = Math.round(w * 0.56);
+        if (dinoState.mode === "ready") {
+          dinoState.cat.x = Math.round(w - 58);
+        } else if (
+          dinoState.mode === "playing" &&
+          dinoState.invincibleMs <= 0 &&
+          dinoState.carMs <= 0 &&
+          dinoState.catRespawnMs <= 0 &&
+          dinoState.roboCatMs <= 0 &&
+          dinoState.bossUltPhase === "none"
+        ) {
+          dinoState.cat.x = Math.round(w - 58);
+        }
+      }
+
+      function initDinoFlakes() {
+        dinoState.flakes = Array.from({ length: 24 }, () => ({
+          x: Math.random() * dinoState.w,
+          y: Math.random() * (dinoState.groundY - 12),
+          speed: 0.4 + Math.random() * 0.9,
+          char: FLAKES[Math.floor(Math.random() * FLAKES.length)],
+        }));
+      }
+
+      function resetDinoGame(startImmediately = true) {
+        resizeDinoCanvas();
+        dinoState.mode = startImmediately ? "playing" : "ready";
+        dinoState.score = 0;
+        dinoState.lastMilestone = 0;
+        dinoState.lastCrossMilestone = 0;
+        dinoState.speed = 4.0;
+        dinoState.speedModifier = 0;
+        dinoState.chickenCount = 0;
+        dinoState.lives = 0;
+        dinoState.invincibleMs = 0;
+        dinoState.ufoMs = 0;
+        dinoState.ufoTime = 0;
+        dinoState.carMs = 0;
+        dinoState.catRespawnMs = 0;
+        dinoState.catSpikeMs = 6000;
+        dinoState.catFlingMs = 0;
+        dinoState.catDefeatCount = 0;
+        dinoState.roboCatMs = 0;
+        dinoState.bossUltPhase = "none";
+        dinoState.bossUltMs = 0;
+        dinoState.bossUltDashHit = false;
+        dinoState.nextFireballIn = 36;
+        dinoState.santaGifts = 0;
+        dinoState.santaShielded = false;
+        dinoState.angelShielded = false;
+        dinoState.santaX = Math.round(dinoState.w * 0.36);
+        dinoState.santaY = 26;
+        dinoState.nextSantaGiftMs = 0;
+        dinoState.lastSantaWasBomb = false;
+        dinoState.beamGraceMs = 0;
+        dinoState.rabbitPieces = 0;
+        dinoState.catPieces = 0;
+        dinoState.necklaceWinner = null;
+        dinoState.necklaceAnimMs = 0;
+        dinoState.endingTimerMs = 0;
+        dinoState.isHoldingJump = false;
+        if (dinoResultTitleEl) {
+          dinoResultTitleEl.textContent = "MÈO ĐÃ BẮT KỊP THỎ! CẮN THÔI";
+          dinoResultTitleEl.style.color = "";
+        }
+        dinoState.groundOffset = 0;
+        dinoState.animTimer = 0;
+        dinoState.frameToggle = 0;
+
+        dinoState.rabbit.y = 0;
+        dinoState.rabbit.vy = 0;
+        dinoState.rabbit.onGround = true;
+
+        dinoState.cat.x = Math.round(dinoState.w - 58);
+        dinoState.cat.y = 0;
+        dinoState.cat.vy = 0;
+        dinoState.cat.onGround = true;
+        dinoState.cat.catchProgress = 0;
+
+        dinoState.obstacles = [];
+        dinoState.items = [];
+        dinoState.smashed = [];
+        dinoState.shockwaves = [];
+        dinoState.floatTexts = [];
+        dinoState.nextSpawnIn = 52;
+        dinoState.nextItemIn = 95;
+        initDinoFlakes();
+
+        dinoScoreEl.textContent = padScore(0);
+        dinoHiEl.textContent = padScore(dinoHiScore);
+        updateBuffHud();
+        dinoResultModalEl.classList.add("is-hidden");
+        dinoStartModalEl.classList.toggle("is-hidden", startImmediately);
+      }
+
+      function startDinoRun() {
+        if (dinoState.mode !== "ready") return;
+        dinoState.mode = "playing";
+        dinoStartModalEl.classList.add("is-hidden");
+        syncDinoBgm(true);
+      }
+
+      function startRabbitJump() {
+        if (
+          !dinoOpen ||
+          dinoState.mode !== "playing" ||
+          dinoState.ufoMs > 0 ||
+          dinoState.carMs > 0 ||
+          dinoState.angelShielded
+        ) {
+          return;
+        }
+        dinoState.isHoldingJump = true;
+        if (dinoState.rabbit.onGround) {
+          dinoState.rabbit.vy = -9.4;
+          dinoState.rabbit.onGround = false;
+          playSfx("jump");
+        }
+      }
+
+      function releaseRabbitJump() {
+        dinoState.isHoldingJump = false;
+        const rb = dinoState.rabbit;
+        if (!rb.onGround && rb.vy < -4.4) {
+          // Nhả tay sớm -> nhảy thấp gọn hơn
+          rb.vy *= 0.5;
+        }
+      }
+
+      const OBSTACLE_TYPES = [
+        {
+          kind: "pine",
+          w: 22,
+          h: 28,
+          color: "#52b788",
+          lines: ["  ^  ", " /*\\ ", "/___\\"],
+        },
+        {
+          kind: "snow",
+          w: 26,
+          h: 18,
+          color: "#9ec1e6",
+          lines: [" .~*. ", "/____\\"],
+        },
+        {
+          kind: "gift",
+          w: 22,
+          h: 24,
+          color: "#ff7b9c",
+          lines: ["+---+", "|[#]|", "+---+"],
+        },
+      ];
+
+      function spawnDinoObstacle() {
+        const tpl =
+          OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
+        dinoState.obstacles.push({
+          ...tpl,
+          x: -tpl.w - 10,
+        });
+      }
+
+      function canSpawnItemSafely(spawnX) {
+        // Tránh tuyệt đối trùng ngang với chướng ngại vật vừa sinh hoặc sắp sinh
+        if (dinoState.nextSpawnIn < 20) return false;
+        return !dinoState.obstacles.some((ob) => ob.x < spawnX + 95);
+      }
+
+      function triggerCatUltimate() {
+        if (dinoState.bossUltPhase !== "none") return;
+        const ct = dinoState.cat;
+        dinoState.bossUltPhase = "telegraph";
+        dinoState.bossUltMs = 2500;
+        dinoState.bossUltDashHit = false;
+        dinoState.catRespawnMs = 0;
+        dinoState.roboCatMs = 0;
+        ct.x = Math.min(dinoState.w - 58, Math.max(ct.x, dinoState.w - 64));
+        ct.y = 0;
+        ct.vy = 0;
+        ct.onGround = true;
+
+        playSfx("robocat");
+        addFloatText(
+          "⚠ MÈO ULTIMATE! NÉ ĐƯỜNG ĐỎ! ⚠",
+          Math.max(16, Math.round(dinoState.w * 0.25)),
+          dinoState.groundY - 76,
+          "#ff4d6d"
+        );
+      }
+
+      function grantCrossLife(label, x, y) {
+        if (dinoState.lives < 3) {
+          dinoState.lives += 1;
+          playSfx("cross");
+          addFloatText(label, x, y, "#fff3b0");
+          updateBuffHud();
+        } else {
+          dinoState.score += 50;
+          playSfx("point");
+          addFloatText("† ĐẦY MẠNG +50!", x, y, "#fff3b0");
+          updateBuffHud();
+        }
+      }
+
+      function addCatRoboPoint(fromRoll = false) {
+        if (dinoState.roboCatMs > 0 || dinoState.bossUltPhase !== "none") {
+          return false;
+        }
+        const ct = dinoState.cat;
+        dinoState.catDefeatCount += 1;
+
+        // Cứ mỗi 5 điểm (từ hạ mèo hoặc ăn chả giò) -> Hóa Mèo Robot siêu to 10s & trừ 1 mạng thánh giá nếu có
+        if (dinoState.catDefeatCount % 5 === 0) {
+          dinoState.roboCatMs = 10000;
+          dinoState.catRespawnMs = 0;
+          ct.x = Math.min(dinoState.w - 30, Math.max(ct.x, dinoState.w - 75));
+          ct.y = 0;
+          ct.vy = 0;
+          ct.onGround = true;
+
+          playSfx("robocat");
+          addFloatText(
+            "⚠ MÈO ROBOT 10s! ⚠",
+            Math.max(16, dinoState.w - 150),
+            dinoState.groundY - 68,
+            "#ff4d6d"
+          );
+
+          if (dinoState.lives > 0) {
+            dinoState.lives -= 1;
+            updateBuffHud();
+            addFloatText(
+              "† -1 MẠNG (MÈO ROBOT)!",
+              Math.max(12, dinoState.rabbit.x - 30),
+              dinoState.groundY + dinoState.rabbit.y - 48,
+              "#ff4d6d"
+            );
+          }
+          return true;
+        }
+
+        if (fromRoll) {
+          addFloatText(
+            `MÈO +1 ROBOT (${dinoState.catDefeatCount % 5}/5)`,
+            Math.min(dinoState.w - 135, Math.max(12, ct.x - 45)),
+            dinoState.groundY - 40,
+            "#ff4d6d"
+          );
+        }
+        return false;
+      }
+
+      function spawnBossFireball() {
+        // Đạn lửa bắn từ Siêu Mèo Robot bên trái sang phải (ngẫu nhiên trên không hoặc dưới đất)
+        const isHigh = Math.random() < 0.5;
+        dinoState.obstacles.push({
+          kind: "fireball",
+          w: 32,
+          h: 15,
+          yOffset: isHigh ? -38 : -2,
+          color: "#ff5e3a",
+          lines: ["~~~*>", "===[>"],
+          x: 74,
+          speedMul: 1.15,
+        });
+      }
+
+      function finishDinoEnding(type) {
+        dinoState.mode = "gameover";
+        const finalScore = Math.floor(dinoState.score);
+        const isNewRecord = finalScore > dinoHiScore;
+        if (isNewRecord) {
+          dinoHiScore = finalScore;
+          dinoHiEl.textContent = padScore(dinoHiScore);
+          try {
+            localStorage.setItem("rabbit_chase_hi", String(dinoHiScore));
+          } catch (err) {
+            // Bỏ qua lỗi storage
+          }
+        }
+
+        if (dinoResultTitleEl) {
+          if (type === "happy") {
+            dinoResultTitleEl.textContent = "★ HAPPY ENDING: VỀ LÀNG THỎ AN TOÀN! ★";
+            dinoResultTitleEl.style.color = "#4ade80";
+          } else {
+            dinoResultTitleEl.textContent = "MÈO ĐEN KHỔNG LỒ ĐÃ NUỐT CHỬNG THỎ!";
+            dinoResultTitleEl.style.color = "#ff4d6d";
+          }
+        }
+
+        const neckSummary =
+          type === "happy"
+            ? '<span style="color:#4ade80;">◈ Đủ 4 mảnh dây chuyền Ánh Sáng!</span>'
+            : '<span style="color:#ff4d6d;">◈ Mèo đã đoạt đủ 4 mảnh dây chuyền!</span>';
+
+        dinoResultStatsEl.innerHTML = `
+          ${neckSummary}<br />
+          Điểm của bạn: <strong style="color:#ffd166;">${finalScore}</strong><br />
+          Kỷ lục cao nhất: <strong style="color:#72efdd;">${dinoHiScore}</strong>
+          ${isNewRecord && finalScore > 0 ? '<br /><span style="color:#ffd166;">★ Kỷ lục mới! ★</span>' : ""}
+        `;
+        dinoResultModalEl.classList.remove("is-hidden");
+      }
+
+      function startNecklaceCutscene(winner) {
+        // Nếu đối phương chưa có mảnh -> người thắng nhận 1 mảnh từ hư không; nếu đối phương có mảnh -> cướp 1 mảnh của đối phương
+        dinoState.necklaceWinner = winner;
+        if (winner === "rabbit") {
+          dinoState.necklaceStole = dinoState.catPieces > 0;
+          if (dinoState.catPieces > 0) {
+            dinoState.catPieces -= 1;
+          }
+          dinoState.rabbitPieces = Math.min(4, dinoState.rabbitPieces + 1);
+          playSfx("invincible");
+        } else {
+          dinoState.necklaceStole = dinoState.rabbitPieces > 0;
+          if (dinoState.rabbitPieces > 0) {
+            dinoState.rabbitPieces -= 1;
+          }
+          dinoState.catPieces = Math.min(4, dinoState.catPieces + 1);
+          playSfx("robocat");
+        }
+        dinoState.bossUltPhase = "necklace_anim";
+        dinoState.necklaceAnimMs = 2400;
+        dinoState.isHoldingJump = false;
+        updateBuffHud();
+      }
+
+      function spawnCatSkySpike() {
+        const spawnX = -28;
+        // Không được trùng vị trí đối chiếu từ trên xuống với chướng ngại vật dưới đất
+        if (dinoState.nextSpawnIn < 20) return false;
+        const overlapsGround = dinoState.obstacles.some(
+          (ob) => ob.x < spawnX + 105
+        );
+        if (overlapsGround) return false;
+
+        dinoState.obstacles.push({
+          kind: "sky_spike",
+          w: 22,
+          h: 18,
+          yOffset: -36,
+          color: "#a8dadc",
+          lines: ["\\|/", " V "],
+          x: spawnX,
+        });
+        dinoState.catFlingMs = 360;
+        addFloatText(
+          "* HẤT TUYẾT! *",
+          Math.min(dinoState.w - 92, Math.max(12, dinoState.cat.x - 18)),
+          dinoState.groundY - 40,
+          "#a8dadc"
+        );
+        return true;
+      }
+
+      function spawnSantaGift() {
+        // Ông già Noel ở giữa map thả gói quà (thi thoảng lẫn 1 quả bom đỏ làm mất 1 quà nếu ăn phải)
+        const inAir = Math.random() < 0.5;
+        const dropX = Math.max(
+          92,
+          Math.round(dinoState.santaX - 30 + (Math.random() * 24 - 12))
+        );
+        const isBomb = !dinoState.lastSantaWasBomb && Math.random() < 0.26;
+        dinoState.lastSantaWasBomb = isBomb;
+
+        dinoState.items.push({
+          kind: isBomb ? "santa_bomb" : "santa_gift",
+          label: isBomb ? "(o)*" : "[+]",
+          color: isBomb ? "#ff4d6d" : "#ffd166",
+          x: dropX,
+          yOffset: inAir ? -(46 + Math.random() * 18) : -3,
+          w: isBomb ? 24 : 22,
+          h: 15,
+          bobPhase: Math.random() * Math.PI * 2,
+        });
+      }
+
+      function eliminateCat(durationMs = 3000) {
+        const ct = dinoState.cat;
+        // Mèo Robot & Ultimate miễn nhiễm tiêu diệt
+        if (dinoState.roboCatMs > 0 || dinoState.bossUltPhase !== "none") {
+          const textX =
+            dinoState.bossUltPhase === "mega"
+              ? 18
+              : Math.min(dinoState.w - 86, Math.max(12, ct.x - 10));
+          addFloatText("MIỄN NHIỄM!", textX, dinoState.groundY - 62, "#ff4d6d");
+          return;
+        }
+
+        if (dinoState.catRespawnMs > 0) return;
+
+        // Cộng 1 điểm hoá robot; nếu đủ 5 điểm sẽ lập tức hoá Mèo Robot luôn
+        if (addCatRoboPoint(false)) {
+          return;
+        }
+
+        if (ct.x < dinoState.w + 35) {
+          dinoState.smashed.push({
+            lines: [" /\\_/\\", "(x.)__~", " \\___/", "  /  \\ "],
+            color: "#ffd166",
+            x: ct.x,
+            y: dinoState.groundY + ct.y - 24,
+            vx: 5.8,
+            vy: -7.2,
+            life: 750,
+          });
+          addFloatText(
+            `MÈO BAY 3s! (${dinoState.catDefeatCount % 5}/5)`,
+            Math.min(dinoState.w - 110, Math.max(12, ct.x - 24)),
+            dinoState.groundY - 40,
+            "#ffd166"
+          );
+        }
+        dinoState.catRespawnMs = Math.max(dinoState.catRespawnMs, durationMs);
+        ct.x = dinoState.w + 75;
+        ct.y = 0;
+        ct.vy = 0;
+        ct.onGround = true;
+      }
+
+      function clearScreenEntities(originX, { clearObstacles = true, clearRolls = false, clearAllItems = false } = {}) {
+        if (clearObstacles) {
+          for (const ob of dinoState.obstacles) {
+            const dir = ob.x + ob.w * 0.5 < originX ? -1 : 1;
+            dinoState.smashed.push({
+              lines: ob.lines,
+              color: ob.color,
+              x: ob.x,
+              y: dinoState.groundY - ob.h,
+              vx: dir * (4.8 + Math.random() * 2.4),
+              vy: -(5.8 + Math.random() * 2.2),
+              life: 650,
+            });
+          }
+          dinoState.obstacles = [];
+        }
+
+        if (clearAllItems || clearRolls) {
+          for (let i = dinoState.items.length - 1; i >= 0; i--) {
+            const it = dinoState.items[i];
+            if (clearAllItems || it.kind === "roll") {
+              const dir = it.x + it.w * 0.5 < originX ? -1 : 1;
+              dinoState.smashed.push({
+                lines: [it.label],
+                color: it.color,
+                x: it.x,
+                y: dinoState.groundY + it.yOffset - it.h,
+                vx: dir * (4.5 + Math.random() * 2.2),
+                vy: -(5.5 + Math.random() * 2.0),
+                life: 650,
+              });
+              dinoState.items.splice(i, 1);
+            }
+          }
+        }
+      }
+
+      function triggerRabbitExplosion({
+        color = "#ffd166",
+        clearRolls = true,
+        clearAllItems = false,
+        killCat = false,
+        label = "★ QUÉT SẠCH! ★",
+      } = {}) {
+        const rb = dinoState.rabbit;
+        const originX = rb.x + 20;
+        const originY = dinoState.groundY + rb.y - 14;
+
+        dinoState.shockwaves.push({
+          x: originX,
+          y: originY,
+          r: 14,
+          maxR: Math.hypot(dinoState.w, dinoState.h) * 0.95,
+          color,
+          life: 520,
+          maxLife: 520,
+        });
+
+        clearScreenEntities(originX, {
+          clearObstacles: true,
+          clearRolls,
+          clearAllItems,
+        });
+
+        if (killCat) {
+          eliminateCat(3000);
+        }
+
+        playSfx("boom");
+        addFloatText(label, rb.x - 16, originY - 22, color);
+      }
+
+      function grantChickenPoint(withSpeedSlow, textY) {
+        const rb = dinoState.rabbit;
+        if (withSpeedSlow) {
+          const baseSpeed = Math.min(8.6, 4.0 + dinoState.score * 0.0038);
+          const minMod = Math.min(-1.8, 2.9 - baseSpeed);
+          dinoState.speedModifier = Math.max(
+            minMod,
+            dinoState.speedModifier - 0.55
+          );
+        }
+
+        if (dinoState.invincibleMs <= 0) {
+          dinoState.chickenCount += 1;
+        } else if (!withSpeedSlow && dinoState.chickenCount < 3) {
+          // Đang bất bại nhưng nhận bonus từ đĩa bay -> cộng dồn sẵn tối đa 3/4
+          dinoState.chickenCount += 1;
+        }
+
+        if (dinoState.invincibleMs <= 0 && dinoState.chickenCount >= 4) {
+          dinoState.chickenCount = 0;
+          dinoState.invincibleMs = 5000;
+          playSfx("invincible");
+          addFloatText("★ BẤT BẠI 5s! ★", rb.x - 14, textY - 10, "#ffd166");
+        } else {
+          playSfx("chicken");
+          addFloatText(
+            withSpeedSlow ? "-TỐC ĐỘ!" : "+1 CHÂN GÀ!",
+            rb.x - (withSpeedSlow ? 0 : 10),
+            textY - 8,
+            "#4ade80"
+          );
+        }
+        updateBuffHud();
+      }
+
+      function spawnDinoItem() {
+        if (dinoState.carMs > 0 || dinoState.bossUltPhase !== "none") return false;
+        const spawnX = -42;
+        if (!canSpawnItemSafely(spawnX)) {
+          // Hoãn lại một chút đợi khoảng trống an toàn
+          dinoState.nextItemIn = 18;
+          return false;
+        }
+
+        const roll = Math.random();
+        const hasUfoOnScreen = dinoState.items.some((it) => it.kind === "ufo");
+        const hasCrossOnScreen = dinoState.items.some((it) => it.kind === "cross");
+        const hasKeyOnScreen = dinoState.items.some((it) => it.kind === "key");
+
+        // 1. Đĩa bay hiếm (~10% trên không)
+        if (dinoState.ufoMs <= 0 && !hasUfoOnScreen && roll < 0.10) {
+          dinoState.items.push({
+            kind: "ufo",
+            label: "<=o=>",
+            color: "#72efdd",
+            x: spawnX,
+            yOffset: -(54 + Math.random() * 18),
+            w: 32,
+            h: 15,
+            bobPhase: Math.random() * Math.PI * 2,
+          });
+          return true;
+        }
+
+        // 2. Chìa khoá xe hiếm (~9%, CHỈ xuất hiện ở mặt đất)
+        if (!hasKeyOnScreen && roll >= 0.10 && roll < 0.19) {
+          dinoState.items.push({
+            kind: "key",
+            label: "o-==",
+            color: "#ff9f1c",
+            x: spawnX,
+            yOffset: -3,
+            w: 28,
+            h: 15,
+            bobPhase: Math.random() * Math.PI * 2,
+          });
+          return true;
+        }
+
+        // 3. Dấu thánh giá hiếm (~4.5% khi chưa đủ 3 mạng)
+        if (dinoState.lives < 3 && !hasCrossOnScreen && roll >= 0.19 && roll < 0.235) {
+          const inAirCross = Math.random() < 0.55;
+          dinoState.items.push({
+            kind: "cross",
+            label: "†",
+            color: "#fff3b0",
+            x: spawnX,
+            yOffset: inAirCross ? -(48 + Math.random() * 16) : -3,
+            w: 16,
+            h: 16,
+            bobPhase: Math.random() * Math.PI * 2,
+          });
+          return true;
+        }
+
+        // 4. Phần còn lại: 62% Chân gà (\|/, xanh lá), 38% Chả giò ([===], đỏ)
+        const isChicken = Math.random() < 0.62;
+        const inAir = Math.random() < 0.55;
+        const yOffset = inAir ? -(48 + Math.random() * 16) : -3;
+
+        dinoState.items.push({
+          kind: isChicken ? "chicken" : "roll",
+          label: isChicken ? "\\|/" : "[===]",
+          color: isChicken ? "#4ade80" : "#ff4d6d",
+          x: spawnX,
+          yOffset,
+          w: isChicken ? 20 : 32,
+          h: 15,
+          bobPhase: Math.random() * Math.PI * 2,
+        });
+        return true;
+      }
+
+      function updateDinoGame(dt) {
+        const step = Math.min(dt / 16.67, 2.2);
+
+        // Tuyết rơi nền trong game
+        for (const f of dinoState.flakes) {
+          f.y += f.speed * 0.65 * step;
+          if (dinoState.mode === "playing") {
+            f.x += dinoState.speed * 0.25 * step;
+          }
+          if (f.y > dinoState.groundY - 6) {
+            f.y = 4;
+            f.x = Math.random() * dinoState.w;
+          }
+          if (f.x > dinoState.w + 6) {
+            f.x = -4;
+          }
+        }
+
+        dinoState.animTimer += dt;
+        if (dinoState.animTimer >= 150) {
+          dinoState.animTimer = 0;
+          dinoState.frameToggle = (dinoState.frameToggle + 1) % 2;
+        }
+
+        for (let i = dinoState.floatTexts.length - 1; i >= 0; i--) {
+          const ft = dinoState.floatTexts[i];
+          ft.life -= dt;
+          ft.y -= 0.45 * step;
+          if (ft.life <= 0) {
+            dinoState.floatTexts.splice(i, 1);
+          }
+        }
+
+        for (let i = dinoState.smashed.length - 1; i >= 0; i--) {
+          const sm = dinoState.smashed[i];
+          sm.x += sm.vx * step;
+          sm.y += sm.vy * step;
+          sm.vy += 0.45 * step;
+          sm.life -= dt;
+          if (sm.life <= 0) {
+            dinoState.smashed.splice(i, 1);
+          }
+        }
+
+        for (let i = dinoState.shockwaves.length - 1; i >= 0; i--) {
+          const sw = dinoState.shockwaves[i];
+          sw.life -= dt;
+          const progress = 1 - Math.max(0, sw.life / sw.maxLife);
+          const easeOut = 1 - Math.pow(1 - progress, 2.2);
+          sw.r = 14 + (sw.maxR - 14) * easeOut;
+          if (sw.life <= 0) {
+            dinoState.shockwaves.splice(i, 1);
+          }
+        }
+
+        if (dinoState.bossUltPhase === "necklace_anim") {
+          dinoState.necklaceAnimMs = Math.max(0, dinoState.necklaceAnimMs - dt);
+          if (dinoState.necklaceAnimMs === 0) {
+            if (dinoState.rabbitPieces >= 4) {
+              dinoState.bossUltPhase = "ending_happy";
+              dinoState.endingTimerMs = 2200;
+              dinoState.mode = "ending";
+              playSfx("invincible");
+            } else if (dinoState.catPieces >= 4) {
+              dinoState.bossUltPhase = "ending_bad";
+              dinoState.endingTimerMs = 2200;
+              dinoState.mode = "ending";
+              playSfx("caught");
+            } else {
+              dinoState.bossUltPhase = "none";
+              dinoState.necklaceWinner = null;
+            }
+          }
+          return;
+        }
+
+        if (dinoState.mode === "ending") {
+          dinoState.endingTimerMs = Math.max(0, dinoState.endingTimerMs - dt);
+          if (dinoState.endingTimerMs === 0) {
+            finishDinoEnding(
+              dinoState.bossUltPhase === "ending_happy" ? "happy" : "bad"
+            );
+          }
+          return;
+        }
+
+        if (dinoState.mode === "playing") {
+          const rb = dinoState.rabbit;
+          const prevInvMs = dinoState.invincibleMs;
+          const prevUfoMs = dinoState.ufoMs;
+          const prevCarMs = dinoState.carMs;
+          const prevCatRespawnMs = dinoState.catRespawnMs;
+          let hudDirty = false;
+
+          // Tốc độ chuẩn tăng +0.38 mỗi 100 điểm
+          const baseSpeed = Math.min(8.6, 4.0 + dinoState.score * 0.0038);
+
+          if (dinoState.invincibleMs > 0) {
+            dinoState.invincibleMs = Math.max(0, dinoState.invincibleMs - dt);
+            hudDirty = true;
+            if (prevInvMs > 0 && dinoState.invincibleMs === 0) {
+              triggerRabbitExplosion({
+                color: "#ffd166",
+                clearRolls: true,
+                clearAllItems: false,
+                killCat: false,
+              });
+            }
+          }
+
+          if (dinoState.ufoMs > 0) {
+            dinoState.ufoMs = Math.max(0, dinoState.ufoMs - dt);
+            dinoState.ufoTime += dt;
+            hudDirty = true;
+            if (prevUfoMs > 0 && dinoState.ufoMs === 0) {
+              rb.vy = 0;
+              rb.onGround = false;
+              triggerRabbitExplosion({
+                color: "#72efdd",
+                clearRolls: true,
+                clearAllItems: false,
+                killCat: true,
+              });
+              const rbTopNow = dinoState.groundY + rb.y - rb.h + 4;
+              grantChickenPoint(false, rbTopNow);
+              hudDirty = false;
+            }
+          }
+
+          if (dinoState.carMs > 0) {
+            dinoState.carMs = Math.max(0, dinoState.carMs - dt);
+            hudDirty = true;
+            // Trong lúc ở trạng thái xe: loại bỏ toàn bộ chướng ngại vật và cả các vật phẩm
+            if (dinoState.obstacles.length > 0 || dinoState.items.length > 0) {
+              clearScreenEntities(rb.x + 20, {
+                clearObstacles: true,
+                clearAllItems: true,
+              });
+            }
+            if (prevCarMs > 0 && dinoState.carMs === 0) {
+              // Hết trạng thái xe: tạo vụ nổ CHỈ loại bỏ chướng ngại vật & đặt tốc độ về mức ban đầu (4.0)
+              triggerRabbitExplosion({
+                color: "#ff9f1c",
+                clearRolls: false,
+                clearAllItems: false,
+                killCat: false,
+                label: "★ HẾT XE TUẦN LỘC! ★",
+              });
+              dinoState.speedModifier = 4.0 - baseSpeed;
+            }
+          }
+
+          if (dinoState.roboCatMs > 0) {
+            const prevRoboMs = dinoState.roboCatMs;
+            dinoState.roboCatMs = Math.max(0, dinoState.roboCatMs - dt);
+            if (prevRoboMs > 0 && dinoState.roboCatMs === 0) {
+              // Hết 10s Mèo Robot -> thực hiện đòn lướt đỏ và hóa Siêu Robot luôn!
+              triggerCatUltimate();
+            }
+          }
+
+          if (dinoState.catFlingMs > 0) {
+            dinoState.catFlingMs = Math.max(0, dinoState.catFlingMs - dt);
+          }
+
+          if (dinoState.catRespawnMs > 0) {
+            dinoState.catRespawnMs = Math.max(0, dinoState.catRespawnMs - dt);
+            if (prevCatRespawnMs > 0 && dinoState.catRespawnMs === 0) {
+              dinoState.cat.x = dinoState.w + 55;
+              dinoState.catSpikeMs = 6000;
+              addFloatText(
+                "MÈO HỒI SINH!",
+                dinoState.w - 94,
+                dinoState.groundY - 40,
+                "#ffd166"
+              );
+            }
+          }
+
+          // Mỗi 6s nếu mèo chưa bị tiêu diệt & không trong trạng thái robot/boss -> hất tuyết tạo gai nhọn trên không
+          if (
+            dinoState.catRespawnMs <= 0 &&
+            dinoState.roboCatMs <= 0 &&
+            dinoState.bossUltPhase === "none" &&
+            dinoState.invincibleMs <= 0 &&
+            dinoState.carMs <= 0
+          ) {
+            dinoState.catSpikeMs -= dt;
+            if (dinoState.catSpikeMs <= 0) {
+              if (spawnCatSkySpike()) {
+                dinoState.catSpikeMs = 6000;
+              } else {
+                dinoState.catSpikeMs = 180;
+              }
+            }
+          }
+
+          // Tiến trình ULTIMATE của Mèo (2.5s báo trước đường đỏ -> lướt siêu nhanh -> Siêu Mèo Robot bên trái 15s)
+          if (dinoState.bossUltPhase === "telegraph") {
+            dinoState.bossUltMs = Math.max(0, dinoState.bossUltMs - dt);
+            if (dinoState.bossUltMs === 0) {
+              dinoState.bossUltPhase = "dash";
+              dinoState.bossUltDashHit = false;
+              playSfx("car");
+              addFloatText(
+                "⚡ LƯỚT! ⚡",
+                Math.max(16, dinoState.w - 96),
+                dinoState.groundY - 44,
+                "#ff4d6d"
+              );
+            }
+          } else if (dinoState.bossUltPhase === "dash") {
+            const ct = dinoState.cat;
+            const prevX = ct.x;
+            ct.x -= 24 * step;
+
+            // Phá huỷ toàn bộ chướng ngại vật trên đường đi
+            for (let i = dinoState.obstacles.length - 1; i >= 0; i--) {
+              const ob = dinoState.obstacles[i];
+              if (ob.x + ob.w >= ct.x - 10 && ob.x <= prevX + 46) {
+                dinoState.smashed.push({
+                  lines: ob.lines,
+                  color: ob.color,
+                  x: ob.x,
+                  y: dinoState.groundY + (ob.yOffset || 0) - ob.h,
+                  vx: -5.5,
+                  vy: -7.0,
+                  life: 600,
+                });
+                dinoState.obstacles.splice(i, 1);
+              }
+            }
+
+            // Phá huỷ các vật phẩm khác trên đường đi (TRỪ chân gà, chả giò, đĩa bay)
+            for (let i = dinoState.items.length - 1; i >= 0; i--) {
+              const it = dinoState.items[i];
+              const keep =
+                it.kind === "chicken" || it.kind === "roll" || it.kind === "ufo";
+              if (!keep && it.x + it.w >= ct.x - 10 && it.x <= prevX + 46) {
+                dinoState.smashed.push({
+                  lines: [it.label],
+                  color: it.color,
+                  x: it.x,
+                  y: dinoState.groundY + it.yOffset - it.h,
+                  vx: -5.0,
+                  vy: -6.5,
+                  life: 600,
+                });
+                dinoState.items.splice(i, 1);
+              }
+            }
+
+            // Kiểm tra thỏ có né đường lướt đỏ không (nếu đứng dưới đất không nhảy và không bất bại/xe/đĩa bay)
+            if (
+              !dinoState.bossUltDashHit &&
+              dinoState.invincibleMs <= 0 &&
+              dinoState.carMs <= 0 &&
+              dinoState.ufoMs <= 0 &&
+              rb.y > -24 &&
+              ct.x <= rb.x + rb.w &&
+              prevX + 42 >= rb.x
+            ) {
+              dinoState.bossUltDashHit = true;
+              if (dinoState.lives > 0) {
+                dinoState.lives -= 1;
+                updateBuffHud();
+                triggerRabbitExplosion({
+                  color: "#fff3b0",
+                  clearRolls: true,
+                  clearAllItems: false,
+                  killCat: false,
+                  label: "† HỒI SINH! †",
+                });
+                playSfx("cross");
+              } else {
+                dinoState.mode = "catching";
+                dinoState.isHoldingJump = false;
+                ct.catchStartX = ct.x;
+                ct.catchProgress = 0;
+                playSfx("caught");
+              }
+            }
+
+            if (ct.x <= 8 && dinoState.mode === "playing") {
+              ct.x = 6;
+              dinoState.bossUltPhase = "mega";
+              dinoState.bossUltMs = 15000;
+              dinoState.nextFireballIn = 34;
+              // Dọn sạch vật cản cũ trước khi bắt đầu bắn đạn lửa
+              clearScreenEntities(40, {
+                clearObstacles: true,
+                clearRolls: false,
+                clearAllItems: false,
+              });
+              playSfx("boom");
+              addFloatText(
+                "⚠ SIÊU MÈO ROBOT 15s! ⚠",
+                Math.max(16, Math.round(dinoState.w * 0.25)),
+                dinoState.groundY - 76,
+                "#ff4d6d"
+              );
+            }
+          } else if (dinoState.bossUltPhase === "mega") {
+            dinoState.bossUltMs = Math.max(0, dinoState.bossUltMs - dt);
+            if (dinoState.bossUltMs === 0) {
+              // Kết thúc 15s -> chuyển sang gồng Beam toàn màn hình 5s + Ông già Noel thả quà!
+              dinoState.bossUltPhase = "beam_charge";
+              dinoState.bossUltMs = 5000;
+              dinoState.santaGifts = 0;
+              dinoState.santaShielded = false;
+              dinoState.santaX = Math.round(dinoState.w * 0.36);
+              dinoState.santaY = 28;
+              dinoState.nextSantaGiftMs = 550;
+              dinoState.beamGraceMs = 0;
+              clearScreenEntities(40, {
+                clearObstacles: true,
+                clearRolls: false,
+                clearAllItems: false,
+              });
+              playSfx("robocat");
+              updateBuffHud();
+              addFloatText(
+                "⚠ MÈO GỒNG BEAM 5s! NHẶT 3 QUÀ 🎅! ⚠",
+                Math.max(16, Math.round(dinoState.w * 0.14)),
+                dinoState.groundY - 78,
+                "#ffd166"
+              );
+            }
+          } else if (dinoState.bossUltPhase === "beam_charge") {
+            dinoState.bossUltMs = Math.max(0, dinoState.bossUltMs - dt);
+            if (!dinoState.santaShielded) {
+              dinoState.nextSantaGiftMs -= dt;
+              if (dinoState.nextSantaGiftMs <= 0) {
+                spawnSantaGift();
+                dinoState.nextSantaGiftMs = 1050;
+              }
+            }
+            if (dinoState.bossUltMs === 0) {
+              dinoState.bossUltPhase = "beam_fire";
+              dinoState.bossUltMs = 5000;
+              dinoState.angelShielded = false;
+              // Xoá các hộp quà & bom còn sót khi bắt đầu bắn beam
+              dinoState.items = dinoState.items.filter(
+                (it) => it.kind !== "santa_gift" && it.kind !== "santa_bomb"
+              );
+
+              if (!dinoState.santaShielded && dinoState.lives > 0) {
+                // Không nhặt đủ 3 quà -> tiêu hao TOÀN BỘ điểm thánh giá tạo vòng bảo hộ thiên thần
+                dinoState.lives = 0;
+                dinoState.angelShielded = true;
+                dinoState.isHoldingJump = false;
+                rb.y = 0;
+                rb.vy = 0;
+                rb.onGround = true;
+                playSfx("cross");
+                updateBuffHud();
+                addFloatText(
+                  "◯ TIÊU HAO HẾT † — VÒNG BẢO HỘ!",
+                  Math.max(12, Math.round(dinoState.w * 0.16)),
+                  dinoState.groundY - 78,
+                  "#fff3b0"
+                );
+              } else {
+                playSfx("boom");
+                addFloatText(
+                  dinoState.santaShielded
+                    ? "🎅 ĐÃ CHẮN BEAM!"
+                    : "🔥 SIÊU BEAM 5s! 🔥",
+                  Math.max(16, Math.round(dinoState.w * 0.25)),
+                  dinoState.groundY - 78,
+                  dinoState.santaShielded ? "#4ade80" : "#ff4d6d"
+                );
+              }
+            }
+          } else if (dinoState.bossUltPhase === "beam_fire") {
+            dinoState.bossUltMs = Math.max(0, dinoState.bossUltMs - dt);
+            if (!dinoState.santaShielded && !dinoState.angelShielded) {
+              // Không có Noel chắn, không có thánh giá bảo hộ (và không bất bại/xe) -> trúng beam!
+              if (dinoState.invincibleMs <= 0 && dinoState.carMs <= 0) {
+                dinoState.bossUltPhase = "none";
+                dinoState.mode = "catching";
+                dinoState.isHoldingJump = false;
+                dinoState.cat.x = 24;
+                dinoState.cat.catchStartX = 24;
+                dinoState.cat.catchProgress = 0;
+                playSfx("caught");
+              }
+            }
+
+            if (dinoState.bossUltPhase === "beam_fire" && dinoState.bossUltMs === 0) {
+              dinoState.items = dinoState.items.filter(
+                (it) => it.kind !== "santa_gift" && it.kind !== "santa_bomb"
+              );
+
+              if (dinoState.santaShielded) {
+                // Ông già Noel lao lên đấm con mèo!
+                dinoState.bossUltPhase = "santa_punch";
+                dinoState.bossUltMs = 450;
+                dinoState.santaX = rb.x - 24;
+                playSfx("car");
+                addFloatText(
+                  "🎅 NOEL LAO LÊN ĐẤM MÈO!",
+                  Math.max(16, Math.round(dinoState.w * 0.2)),
+                  dinoState.groundY - 76,
+                  "#ffd166"
+                );
+              } else if (dinoState.angelShielded) {
+                // Kết thúc beam -> hồi sinh thỏ (KHÔNG +†) và MÈO giành được 1 mảnh dây chuyền!
+                dinoState.angelShielded = false;
+                dinoState.cat.x = dinoState.w + 55;
+                dinoState.shockwaves.push({
+                  x: rb.x + 20,
+                  y: dinoState.groundY - 14,
+                  r: 14,
+                  maxR: 160,
+                  color: "#fff3b0",
+                  life: 480,
+                  maxLife: 480,
+                });
+                addFloatText(
+                  "★ HỒI SINH! (KHÔNG +†)",
+                  Math.max(12, rb.x - 36),
+                  dinoState.groundY - 46,
+                  "#fff3b0"
+                );
+                startNecklaceCutscene("cat");
+              } else {
+                dinoState.bossUltPhase = "none";
+                dinoState.cat.x = dinoState.w + 55;
+                updateBuffHud();
+                grantCrossLife(
+                  "★ HẾT ULTIMATE! +1 MẠNG † ★",
+                  Math.max(12, rb.x - 42),
+                  dinoState.groundY + rb.y - 46
+                );
+              }
+            }
+          } else if (dinoState.bossUltPhase === "santa_punch") {
+            dinoState.bossUltMs = Math.max(0, dinoState.bossUltMs - dt);
+            dinoState.santaX += (44 - dinoState.santaX) * Math.min(1, 0.25 * step);
+            if (dinoState.bossUltMs === 0) {
+              // Cú đấm trúng đích -> mèo bay 3s + cộng 1 chân gà + thưởng +1 thánh giá, giữ cảnh 950ms để người chơi xem rõ cú đấm trước khi ghép mảnh!
+              dinoState.santaShielded = false;
+              dinoState.santaGifts = 0;
+              dinoState.bossUltPhase = "santa_post_punch";
+              dinoState.bossUltMs = 950;
+
+              dinoState.smashed.push({
+                lines: [" /\\____/\\", "| [x  x] |", " \\______/"],
+                color: "#ff4d6d",
+                x: 8,
+                y: dinoState.groundY - 68,
+                vx: -5.2,
+                vy: -8.5,
+                life: 850,
+              });
+              dinoState.shockwaves.push({
+                x: 42,
+                y: dinoState.groundY - 46,
+                r: 14,
+                maxR: 170,
+                color: "#ffd166",
+                life: 480,
+                maxLife: 480,
+              });
+              playSfx("boom");
+              addFloatText("💥 BỐP! MÈO BAY 3s! 💥", 18, dinoState.groundY - 74, "#ffd166");
+
+              // Mèo biến mất 3s
+              dinoState.catRespawnMs = 3000;
+              dinoState.cat.x = dinoState.w + 75;
+              dinoState.cat.y = 0;
+              dinoState.cat.vy = 0;
+              dinoState.cat.onGround = true;
+
+              // Cộng 1 chân gà cho thỏ
+              const rbTopNow = dinoState.groundY + rb.y - rb.h + 4;
+              grantChickenPoint(false, rbTopNow);
+
+              // Thưởng 1 điểm thánh giá khi kết thúc Ultimate
+              grantCrossLife(
+                "★ HẾT ULTIMATE! +1 MẠNG † ★",
+                Math.max(12, rb.x - 42),
+                dinoState.groundY + rb.y - 62
+              );
+            }
+          } else if (dinoState.bossUltPhase === "santa_post_punch") {
+            dinoState.bossUltMs = Math.max(0, dinoState.bossUltMs - dt);
+            if (dinoState.bossUltMs === 0) {
+              startNecklaceCutscene("rabbit");
+            }
+          }
+
+          if (hudDirty) {
+            updateBuffHud();
+          }
+
+          // Khi ở trạng thái xe: phóng với tốc độ cực nhanh (max tốc độ tối đa)
+          if (dinoState.carMs > 0) {
+            dinoState.speed = 11.8;
+            dinoState.score += 0.34 * step;
+          } else {
+            dinoState.score += 0.18 * step;
+            const curBase = Math.min(8.6, 4.0 + dinoState.score * 0.0038);
+            dinoState.speed = Math.max(
+              2.9,
+              Math.min(8.6, curBase + dinoState.speedModifier)
+            );
+          }
+          dinoState.groundOffset =
+            (dinoState.groundOffset + dinoState.speed * step) % 24;
+
+          const curScore = Math.floor(dinoState.score);
+          dinoScoreEl.textContent = padScore(curScore);
+          if (
+            curScore > 0 &&
+            Math.floor(curScore / 100) > dinoState.lastMilestone
+          ) {
+            dinoState.lastMilestone = Math.floor(curScore / 100);
+            playSfx("point");
+          }
+
+          // Tự động cộng 1 dấu thánh giá (mạng) ở mỗi mốc 400 điểm (tối đa 3 mạng)
+          if (
+            curScore > 0 &&
+            Math.floor(curScore / 400) > dinoState.lastCrossMilestone
+          ) {
+            dinoState.lastCrossMilestone = Math.floor(curScore / 400);
+            if (dinoState.lives < 3) {
+              grantCrossLife(
+                "† +1 MẠNG (400đ)!",
+                rb.x - 20,
+                dinoState.groundY + rb.y - 44,
+                true
+              );
+            }
+          }
+
+          // Vật lý nhảy biến thiên (xe bám mặt đất, đĩa bay nâng lên không)
+          const maxJumpUp = -(Math.max(60, Math.round(dinoState.h * 0.75) - 42 - 26));
+          if (dinoState.carMs > 0) {
+            rb.y += (0 - rb.y) * Math.min(1, 0.25 * step);
+            if (Math.abs(rb.y) < 0.5) rb.y = 0;
+            rb.vy = 0;
+            rb.onGround = true;
+          } else if (dinoState.ufoMs > 0) {
+            const hoverY =
+              maxJumpUp * 0.78 + Math.sin(dinoState.ufoTime * 0.0065) * 5;
+            rb.y += (hoverY - rb.y) * Math.min(1, 0.15 * step);
+            rb.vy = 0;
+            rb.onGround = false;
+          } else if (!rb.onGround) {
+            const gravity =
+              rb.vy < 0 && dinoState.isHoldingJump ? 0.44 : 0.74;
+            rb.vy += gravity * step;
+            rb.y += rb.vy * step;
+            if (rb.y < maxJumpUp) {
+              rb.y = maxJumpUp;
+              if (rb.vy < 0) rb.vy = 0;
+            }
+            if (rb.y >= 0) {
+              rb.y = 0;
+              rb.vy = 0;
+              rb.onGround = true;
+            }
+          }
+
+          // Vật lý chú mèo: Ultimate (báo trước / lướt / Siêu Mèo Robot trái), Mèo Robot phải, hoặc mèo thường
+          const ct = dinoState.cat;
+          const catRestX = Math.round(dinoState.w - 58);
+          if (dinoState.bossUltPhase === "telegraph") {
+            ct.x += (catRestX - ct.x) * Math.min(1, 0.14 * step);
+            ct.y = 0;
+            ct.vy = 0;
+            ct.onGround = true;
+          } else if (dinoState.bossUltPhase === "dash") {
+            ct.y = 0;
+            ct.vy = 0;
+            ct.onGround = true;
+          } else if (
+            dinoState.bossUltPhase === "mega" ||
+            dinoState.bossUltPhase === "beam_charge" ||
+            dinoState.bossUltPhase === "beam_fire" ||
+            dinoState.bossUltPhase === "santa_punch"
+          ) {
+            ct.x = 6;
+            ct.y = 0;
+            ct.vy = 0;
+            ct.onGround = true;
+          } else if (dinoState.roboCatMs > 0) {
+            // Mèo Robot không thể bị cản phá -> dí sát ngay sau thỏ kể cả khi bất bại/đi xe
+            const roboTargetX = Math.min(
+              dinoState.w - 96,
+              Math.max(rb.x + 76, dinoState.w - 110)
+            );
+            ct.x += (roboTargetX - ct.x) * Math.min(1, 0.09 * step);
+            ct.y = 0;
+            ct.vy = 0;
+            ct.onGround = true;
+          } else if (dinoState.catRespawnMs > 0) {
+            ct.x = dinoState.w + 75;
+            ct.y = 0;
+            ct.vy = 0;
+            ct.onGround = true;
+          } else {
+            const catAway = dinoState.invincibleMs > 0 || dinoState.carMs > 0;
+            const catTargetX = catAway ? dinoState.w + 48 : catRestX;
+            const lerpRate = catAway ? 0.08 : 0.055;
+            ct.x += (catTargetX - ct.x) * Math.min(1, lerpRate * step);
+
+            if (!ct.onGround) {
+              ct.vy += 0.66 * step;
+              ct.y += ct.vy * step;
+              if (ct.y >= 0) {
+                ct.y = 0;
+                ct.vy = 0;
+                ct.onGround = true;
+              }
+            }
+          }
+
+          // Sinh chướng ngại vật / đạn lửa Siêu Mèo Robot & vật phẩm (tạm dừng khi đang đi xe tuần lộc)
+          if (dinoState.carMs <= 0) {
+            if (dinoState.bossUltPhase === "mega") {
+              dinoState.nextFireballIn -= step;
+              if (dinoState.nextFireballIn <= 0) {
+                spawnBossFireball();
+                const minFbGap = Math.max(38, 68 - dinoState.speed * 2.5);
+                dinoState.nextFireballIn = minFbGap + Math.random() * 34;
+              }
+            } else if (dinoState.bossUltPhase === "none") {
+              dinoState.nextSpawnIn -= step;
+              if (dinoState.nextSpawnIn <= 0) {
+                const itemJustSpawned = dinoState.items.some((it) => it.x < 60);
+                const skySpikeJustSpawned = dinoState.obstacles.some(
+                  (ob) => ob.kind === "sky_spike" && ob.x < 85
+                );
+                if (itemJustSpawned || skySpikeJustSpawned) {
+                  dinoState.nextSpawnIn = 18;
+                } else {
+                  spawnDinoObstacle();
+                  const minGap = Math.max(50, 90 - dinoState.speed * 4);
+                  dinoState.nextSpawnIn = minGap + Math.random() * 46;
+                }
+              }
+            }
+
+            if (dinoState.bossUltPhase === "none") {
+              dinoState.nextItemIn -= step;
+              if (dinoState.nextItemIn <= 0) {
+                if (spawnDinoItem()) {
+                  dinoState.nextItemIn = 105 + Math.random() * 85;
+                }
+              }
+            }
+          }
+
+          // Hộp va chạm của chú thỏ (thu nhỏ tỷ lệ theo sprite)
+          const rbLeft = rb.x + 5;
+          const rbRight = rb.x + rb.w - 5;
+          const rbBottom = dinoState.groundY + rb.y - 2;
+          const rbTop = rbBottom - (rb.h - 6);
+
+          // Kiểm tra ăn vật phẩm
+          for (let i = dinoState.items.length - 1; i >= 0; i--) {
+            const it = dinoState.items[i];
+            it.x += dinoState.speed * step;
+            it.bobPhase += 0.08 * step;
+
+            const bobY = Math.sin(it.bobPhase) * 2.5;
+            const itLeft = it.x - 4;
+            const itRight = it.x + it.w + 4;
+            const itBottom = dinoState.groundY + it.yOffset + bobY;
+            const itTop = itBottom - it.h - 4;
+
+            if (
+              rbRight > itLeft &&
+              rbLeft < itRight &&
+              rbBottom > itTop &&
+              rbTop < itBottom
+            ) {
+              if (it.kind === "chicken") {
+                grantChickenPoint(true, rbTop);
+              } else if (it.kind === "ufo") {
+                dinoState.ufoMs = 5000;
+                dinoState.ufoTime = 0;
+                dinoState.isHoldingJump = false;
+                rb.onGround = false;
+                rb.vy = 0;
+                playSfx("ufo");
+                addFloatText("<=o=> BAY 5s!", rb.x - 14, rbTop - 10, "#72efdd");
+                updateBuffHud();
+              } else if (it.kind === "santa_gift") {
+                if (!dinoState.santaShielded) {
+                  dinoState.santaGifts += 1;
+                  if (dinoState.santaGifts >= 3) {
+                    dinoState.santaShielded = true;
+                    playSfx("invincible");
+                    addFloatText(
+                      "🎅 ĐỦ 3 QUÀ! NOEL CHE CHẮN!",
+                      Math.max(12, rb.x - 42),
+                      rbTop - 14,
+                      "#4ade80"
+                    );
+                  } else {
+                    playSfx("chicken");
+                    addFloatText(
+                      `🎁 ${dinoState.santaGifts}/3`,
+                      rb.x,
+                      rbTop - 10,
+                      "#ffd166"
+                    );
+                  }
+                  updateBuffHud();
+                } else {
+                  dinoState.score += 20;
+                  playSfx("point");
+                  addFloatText("+20!", rb.x, rbTop - 10, "#ffd166");
+                }
+              } else if (it.kind === "santa_bomb") {
+                if (!dinoState.santaShielded && dinoState.santaGifts > 0) {
+                  dinoState.santaGifts -= 1;
+                  playSfx("boom");
+                  addFloatText("💣 -1 QUÀ!", rb.x - 8, rbTop - 10, "#ff4d6d");
+                  updateBuffHud();
+                } else {
+                  playSfx("roll");
+                  addFloatText("💣 BOM!", rb.x, rbTop - 10, "#ff4d6d");
+                }
+              } else if (it.kind === "cross") {
+                grantCrossLife("† +1 MẠNG!", rb.x - 8, rbTop - 10, true);
+              } else if (it.kind === "key") {
+                dinoState.carMs = 5000;
+                dinoState.ufoMs = 0;
+                dinoState.isHoldingJump = false;
+                rb.vy = 0;
+                playSfx("car");
+                addFloatText("★ XE TUẦN LỘC 5s!", rb.x - 24, rbTop - 12, "#ff9f1c");
+                dinoState.items.splice(i, 1);
+                clearScreenEntities(rb.x + 20, {
+                  clearObstacles: true,
+                  clearAllItems: true,
+                });
+                updateBuffHud();
+                break;
+              } else {
+                // Chả giò: mức phạt +0.25 (nhẹ hơn mức tăng mỗi mốc điểm 0.38).
+                // Nếu đang trên mức mốc điểm (> 0), hạ xuống bằng đúng mức mốc điểm (0) coi như vị tha!
+                if (dinoState.speedModifier > 0) {
+                  dinoState.speedModifier = 0;
+                  playSfx("chicken");
+                  addFloatText("VỊ THA! =MỐC", rb.x - 10, rbTop - 8, "#72efdd");
+                } else {
+                  dinoState.speedModifier = Math.min(
+                    0.25,
+                    dinoState.speedModifier + 0.25
+                  );
+                  playSfx("roll");
+                  addFloatText("+TỐC ĐỘ NHẸ", rb.x - 6, rbTop - 8, "#ff4d6d");
+                }
+                // Mỗi lần thỏ ăn chả giò -> mèo nhận +1 điểm hoá robot
+                addCatRoboPoint(true);
+              }
+              dinoState.items.splice(i, 1);
+              continue;
+            }
+
+            if (it.x > dinoState.w + 50) {
+              dinoState.items.splice(i, 1);
+            }
+          }
+
+          // Di chuyển & kiểm tra va chạm chướng ngại vật (bao gồm đạn lửa của Siêu Mèo Robot)
+          for (let i = dinoState.obstacles.length - 1; i >= 0; i--) {
+            const ob = dinoState.obstacles[i];
+            ob.x += dinoState.speed * (ob.speedMul || 1) * step;
+
+            if (dinoState.roboCatMs > 0) {
+              // Mèo Robot không thể bị cản phá -> tông bay mọi vật cản trên đường dí theo
+              if (ob.x + ob.w > ct.x - 6 && ob.x < ct.x + 88) {
+                dinoState.smashed.push({
+                  lines: ob.lines,
+                  color: ob.color,
+                  x: ob.x,
+                  y: dinoState.groundY + (ob.yOffset || 0) - ob.h,
+                  vx: 4.5,
+                  vy: -6.8,
+                  life: 550,
+                });
+                dinoState.obstacles.splice(i, 1);
+                continue;
+              }
+            } else if (
+              dinoState.bossUltPhase === "none" &&
+              dinoState.invincibleMs <= 0 &&
+              dinoState.carMs <= 0 &&
+              dinoState.catRespawnMs <= 0 &&
+              ct.x < dinoState.w &&
+              ct.onGround &&
+              ob.x + ob.w > ct.x - 24 &&
+              ob.x < ct.x + 6
+            ) {
+              ct.vy = -8.8;
+              ct.onGround = false;
+            }
+
+            const obLeft = ob.x + 3;
+            const obRight = ob.x + ob.w - 3;
+            const obBottom = dinoState.groundY + (ob.yOffset || 0);
+            const obTop = obBottom - ob.h + 4;
+
+            if (
+              rbRight > obLeft &&
+              rbLeft < obRight &&
+              rbBottom > obTop &&
+              rbTop < obBottom
+            ) {
+              if (dinoState.invincibleMs > 0 || dinoState.carMs > 0) {
+                dinoState.score += 15;
+                dinoState.smashed.push({
+                  lines: ob.lines,
+                  color: ob.color,
+                  x: ob.x,
+                  y: dinoState.groundY + (ob.yOffset || 0) - ob.h,
+                  vx: -5.2,
+                  vy: -6.8,
+                  life: 650,
+                });
+                dinoState.obstacles.splice(i, 1);
+                playSfx("smash");
+                addFloatText("+15!", rb.x + 6, rbTop - 8, "#ffd166");
+                continue;
+              } else if (dinoState.lives > 0) {
+                // Mất 1 mạng thánh giá -> hồi sinh tại chỗ & tạo vụ nổ đánh bay mọi thứ kể cả mèo
+                dinoState.lives -= 1;
+                updateBuffHud();
+                triggerRabbitExplosion({
+                  color: "#fff3b0",
+                  clearRolls: true,
+                  clearAllItems: true,
+                  killCat: true,
+                  label: "† HỒI SINH! †",
+                });
+                playSfx("cross");
+                break;
+              } else {
+                dinoState.mode = "catching";
+                dinoState.isHoldingJump = false;
+                if (dinoState.catRespawnMs > 0) {
+                  dinoState.catRespawnMs = 0;
+                  ct.x = dinoState.w + 40;
+                }
+                ct.catchStartX = ct.x;
+                ct.catchProgress = 0;
+                playSfx("caught");
+                break;
+              }
+            }
+
+            if (ob.x > dinoState.w + 50) {
+              dinoState.obstacles.splice(i, 1);
+            }
+          }
+        } else if (dinoState.mode === "catching") {
+          const ct = dinoState.cat;
+          if (!ct.onGround) {
+            ct.vy += 0.9 * step;
+            ct.y += ct.vy * step;
+            if (ct.y >= 0) {
+              ct.y = 0;
+              ct.vy = 0;
+              ct.onGround = true;
+            }
+          }
+
+          ct.catchProgress = Math.min(1, ct.catchProgress + 0.032 * step);
+          const ease = 1 - Math.pow(1 - ct.catchProgress, 3);
+          const targetX = dinoState.rabbit.x + 40;
+          ct.x = ct.catchStartX + (targetX - ct.catchStartX) * ease;
+
+          if (ct.catchProgress >= 1) {
+            dinoState.mode = "gameover";
+            const finalScore = Math.floor(dinoState.score);
+            const isNewRecord = finalScore > dinoHiScore;
+            if (isNewRecord) {
+              dinoHiScore = finalScore;
+              dinoHiEl.textContent = padScore(dinoHiScore);
+              try {
+                localStorage.setItem("rabbit_chase_hi", String(dinoHiScore));
+              } catch (err) {
+                // Bỏ qua lỗi storage
+              }
+            }
+            dinoResultStatsEl.innerHTML = `
+              Điểm của bạn: <strong style="color:#ffd166;">${finalScore}</strong><br />
+              Kỷ lục cao nhất: <strong style="color:#72efdd;">${dinoHiScore}</strong>
+              ${isNewRecord && finalScore > 0 ? '<br /><span style="color:#ffd166;">★ Kỷ lục mới! ★</span>' : ""}
+            `;
+            dinoResultModalEl.classList.remove("is-hidden");
+          }
+        }
+      }
+
+      function drawDinoGame() {
+        const ctx = dinoCtx;
+        const { w, h, groundY, rabbit, cat } = dinoState;
+
+        ctx.fillStyle = "#0d1422";
+        ctx.fillRect(0, 0, w, h);
+
+        // Tuyết rơi nhỏ trên canvas
+        ctx.font = '10px "JetBrains Mono", "Courier New", monospace';
+        ctx.fillStyle = "#3b567a";
+        for (const f of dinoState.flakes) {
+          ctx.fillText(f.char, f.x, f.y);
+        }
+
+        // Đường tuyết cuộn sang phải
+        ctx.strokeStyle = "#4a6891";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, groundY + 2);
+        ctx.lineTo(w, groundY + 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#334766";
+        for (let gx = -24 + dinoState.groundOffset; gx < w + 24; gx += 24) {
+          ctx.fillText("- .", gx, groundY + 16);
+        }
+
+        // Vẽ vật phẩm bổ trợ (thu gọn khớp tầm nhìn rộng)
+        ctx.font = 'bold 11px "JetBrains Mono", "Courier New", monospace';
+        for (const it of dinoState.items) {
+          const bobY = Math.sin(it.bobPhase) * 2.5;
+          ctx.save();
+          ctx.fillStyle = it.color;
+          ctx.shadowColor = it.color;
+          ctx.shadowBlur = 7;
+          ctx.fillText(it.label, it.x, groundY + it.yOffset + bobY);
+          ctx.restore();
+        }
+
+        // Vẽ đường lướt màu đỏ báo trước Ultimate (2.5s)
+        if (dinoState.bossUltPhase === "telegraph") {
+          const pulse = 0.22 + 0.16 * Math.sin(dinoState.bossUltMs * 0.02);
+          const secs = (dinoState.bossUltMs / 1000).toFixed(1);
+          ctx.save();
+          ctx.fillStyle = `rgba(255, 77, 109, ${pulse.toFixed(2)})`;
+          ctx.fillRect(0, groundY - 30, w, 32);
+          ctx.strokeStyle = "#ff4d6d";
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.moveTo(0, groundY - 30);
+          ctx.lineTo(w, groundY - 30);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = 'bold 11px "JetBrains Mono", "Courier New", monospace';
+          ctx.fillStyle = "#ff4d6d";
+          ctx.shadowColor = "#ff4d6d";
+          ctx.shadowBlur = 8;
+          ctx.fillText(`<<< NGUY HIỂM!!!: ${secs}s <<<`, Math.max(12, Math.round(w * 0.18)), groundY - 36);
+          ctx.restore();
+        }
+
+        // Vẽ chướng ngại vật & đạn lửa của Siêu Mèo Robot
+        ctx.font = 'bold 10px "JetBrains Mono", "Courier New", monospace';
+        for (const ob of dinoState.obstacles) {
+          ctx.save();
+          ctx.fillStyle = ob.color;
+          if (ob.kind === "fireball") {
+            ctx.shadowColor = "#ff5e3a";
+            ctx.shadowBlur = 10;
+          }
+          const lineH = 9.5;
+          const startY = groundY + (ob.yOffset || 0) - (ob.lines.length - 1) * lineH - 2;
+          ob.lines.forEach((ln, idx) => {
+            ctx.fillText(ln, ob.x, startY + idx * lineH);
+          });
+          ctx.restore();
+        }
+
+        // Vẽ chướng ngại vật bị tông bay
+        for (const sm of dinoState.smashed) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sm.life / 650);
+          ctx.fillStyle = sm.color;
+          sm.lines.forEach((ln, idx) => {
+            ctx.fillText(ln, sm.x, sm.y + idx * 9.5);
+          });
+          ctx.restore();
+        }
+
+        // Vẽ sóng xung kích vụ nổ quét sạch từ chú thỏ
+        for (const sw of dinoState.shockwaves) {
+          const alpha = Math.max(0, sw.life / sw.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.strokeStyle = sw.color;
+          ctx.shadowColor = sw.color;
+          ctx.shadowBlur = 14;
+          ctx.lineWidth = 3.2 * alpha + 1;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.globalAlpha = alpha * 0.45;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, Math.max(4, sw.r * 0.72), 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.fillStyle = sw.color;
+          ctx.font = 'bold 11px "JetBrains Mono", "Courier New", monospace';
+          for (let k = 0; k < 8; k++) {
+            const ang = (Math.PI * 2 * k) / 8 + alpha * 1.4;
+            const px = sw.x + Math.cos(ang) * sw.r;
+            const py = sw.y + Math.sin(ang) * sw.r;
+            ctx.fillText("*", px - 3, py + 4);
+          }
+          ctx.restore();
+        }
+
+        // Vẽ chú thỏ trắng tai hồng (hoặc xe tăng tốc, chớp nháy khi còn <= 2s)
+        const rbY = groundY + rabbit.y;
+        const isInvincible = dinoState.invincibleMs > 0;
+        const isUfo = dinoState.ufoMs > 0;
+        const isCar = dinoState.carMs > 0;
+        const isInvExpiring = isInvincible && dinoState.invincibleMs <= 2000;
+        const isUfoExpiring = isUfo && dinoState.ufoMs <= 2000;
+        const isCarExpiring = isCar && dinoState.carMs <= 2000;
+        const blinkDim =
+          (isCarExpiring && Math.floor(dinoState.carMs / 120) % 2 === 0) ||
+          (!isCar && isInvExpiring && Math.floor(dinoState.invincibleMs / 120) % 2 === 0) ||
+          (!isCar && !isInvincible && isUfoExpiring && Math.floor(dinoState.ufoMs / 120) % 2 === 0);
+
+        // Vẽ đĩa bay và tia sáng nâng chú thỏ khi đang ở trạng thái đĩa bay
+        if (isUfo) {
+          ctx.save();
+          if (isUfoExpiring && Math.floor(dinoState.ufoMs / 120) % 2 === 0) {
+            ctx.globalAlpha = 0.35;
+          }
+          const ufoCenterX = rabbit.x + 20;
+          const ufoY = rbY - 38;
+
+          // Tia sáng hút từ đĩa bay xuống thỏ
+          const beamGrad = ctx.createLinearGradient(ufoCenterX, ufoY + 2, ufoCenterX, rbY + 4);
+          beamGrad.addColorStop(0, "rgba(114, 239, 221, 0.38)");
+          beamGrad.addColorStop(1, "rgba(114, 239, 221, 0.04)");
+          ctx.fillStyle = beamGrad;
+          ctx.beginPath();
+          ctx.moveTo(ufoCenterX - 10, ufoY + 2);
+          ctx.lineTo(ufoCenterX + 10, ufoY + 2);
+          ctx.lineTo(ufoCenterX + 24, rbY + 4);
+          ctx.lineTo(ufoCenterX - 24, rbY + 4);
+          ctx.closePath();
+          ctx.fill();
+
+          // Thân đĩa bay ASCII
+          ctx.font = 'bold 11px "JetBrains Mono", "Courier New", monospace';
+          ctx.fillStyle = "#72efdd";
+          ctx.shadowColor = "#72efdd";
+          ctx.shadowBlur = 10;
+          ctx.fillText("<=o=>", ufoCenterX - 17, ufoY);
+          ctx.restore();
+        }
+
+        const rLegs = !rabbit.onGround
+          ? " / \\ "
+          : dinoState.frameToggle === 0
+            ? "/  \\ "
+            : " \\/  ";
+        const rFace =
+          dinoState.mode === "playing" || dinoState.mode === "ready"
+            ? "(o.)__"
+            : "(x.)__";
+
+        ctx.save();
+        if (blinkDim) {
+          ctx.globalAlpha = 0.25;
+        }
+        if (isInvincible) {
+          ctx.strokeStyle =
+            dinoState.frameToggle === 0
+              ? "rgba(255, 209, 102, 0.85)"
+              : "rgba(74, 222, 128, 0.85)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(rabbit.x + 20, rbY - 13, 23, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.shadowColor = "#ffd166";
+          ctx.shadowBlur = 10;
+        }
+
+        ctx.font = 'bold 10px "JetBrains Mono", "Courier New", monospace';
+        if (isCar) {
+          const sx = rabbit.x - 40;
+          const gallop = dinoState.frameToggle === 0;
+          const sparkle = gallop ? "* . *" : " . * ";
+
+          ctx.shadowColor = "#ffd166";
+          ctx.shadowBlur = 9;
+
+          // Sừng tuần lộc (phía trước bên trái) & tai thỏ ngồi trên xe trượt tuyết Noel
+          ctx.fillStyle = "#e0b084";
+          ctx.fillText("  \\Y/", sx, rbY - 24);
+          ctx.fillStyle = "#ff7b9c";
+          ctx.fillText("(\\(\\", sx + 54, rbY - 24);
+
+          // Mũi đỏ phát sáng Rudolph + đầu tuần lộc + dây cương + chú thỏ ngồi trong xe Noel
+          ctx.fillStyle = "#ff4d6d";
+          ctx.fillText("*", sx, rbY - 16);
+          ctx.fillStyle = "#d4a373";
+          ctx.fillText("<o)__", sx + 6, rbY - 16);
+          ctx.fillStyle = "#ffd166";
+          ctx.fillText("~~", sx + 36, rbY - 16);
+          ctx.fillStyle = "#ff4d6d";
+          ctx.fillText("_", sx + 48, rbY - 16);
+          ctx.fillStyle = "#f4f7fb";
+          ctx.fillText("(o.)", sx + 54, rbY - 16);
+          ctx.fillStyle = "#ff4d6d";
+          ctx.fillText("__\\", sx + 78, rbY - 16);
+
+          // Thân tuần lộc + thanh kéo + thân xe trượt tuyết đỏ của ông già Noel + bụi phép thuật
+          ctx.fillStyle = "#d4a373";
+          ctx.fillText(" \\___/", sx, rbY - 8);
+          ctx.fillStyle = "#ffd166";
+          ctx.fillText("==", sx + 36, rbY - 8);
+          ctx.fillStyle = "#ff4d6d";
+          ctx.fillText("[______/", sx + 48, rbY - 8);
+          ctx.fillStyle = "rgba(255, 209, 102, 0.85)";
+          ctx.fillText(sparkle, sx + 100, rbY - 10);
+
+          // Chân tuần lộc phi nước đại + thanh trượt vàng của xe Noel
+          ctx.fillStyle = "#d4a373";
+          ctx.fillText(gallop ? " /  \\ " : "  \\/  ", sx, rbY);
+          ctx.fillStyle = "#ffd166";
+          ctx.fillText("\\______/", sx + 48, rbY);
+        } else if (dinoState.angelShielded) {
+          // Chú thỏ đang gục xuống bên trong vòng bảo hộ phát sáng
+          const cx = rabbit.x + 20;
+          const cy = rbY - 10;
+
+          ctx.save();
+          // Vòng bảo hộ phát sáng che beam
+          ctx.fillStyle = "rgba(11, 16, 27, 0.72)";
+          ctx.beginPath();
+          ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#fff3b0";
+          ctx.shadowColor = "#fff3b0";
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = "rgba(255, 243, 176, 0.16)";
+          ctx.beginPath();
+          ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Chú thỏ đang gục xuống đất
+          ctx.fillStyle = "#ff7b9c";
+          ctx.fillText(" __(\\", rabbit.x + 2, rbY - 12);
+          ctx.fillStyle = "#f4f7fb";
+          ctx.fillText("(x.x)_", rabbit.x + 2, rbY - 5);
+          ctx.fillText("\\____/o", rabbit.x + 1, rbY);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = isInvincible ? "#ffd166" : "#ff7b9c";
+          ctx.fillText(" (\\(\\", rabbit.x, rbY - 24);
+          ctx.fillStyle = isInvincible ? "#fff6d6" : "#f4f7fb";
+          ctx.fillText(rFace, rabbit.x, rbY - 16);
+          ctx.fillText(" \\___/", rabbit.x, rbY - 8);
+          ctx.fillStyle = isInvincible ? "#ffd166" : "#ff7b9c";
+          ctx.fillText("o", rabbit.x + 39, rbY - 8);
+          ctx.fillStyle = isInvincible ? "#fff6d6" : "#f4f7fb";
+          ctx.fillText(" " + rLegs, rabbit.x, rbY);
+        }
+        ctx.restore();
+
+        // Vẽ chú mèo (Siêu Mèo Robot 15s / Gồng Beam 5s / Bắn Beam 5s / Noel đấm mèo / Lướt đỏ / Mèo Robot / Mèo thường)
+        if (
+          dinoState.bossUltPhase === "mega" ||
+          dinoState.bossUltPhase === "beam_charge" ||
+          dinoState.bossUltPhase === "beam_fire" ||
+          dinoState.bossUltPhase === "santa_punch"
+        ) {
+          const phase = dinoState.bossUltPhase;
+          const secs = (dinoState.bossUltMs / 1000).toFixed(1);
+          const pulse = dinoState.frameToggle === 0;
+          const isCharging = phase === "beam_charge";
+          const isFiring = phase === "beam_fire";
+          const isPunch = phase === "santa_punch";
+
+          ctx.save();
+          // Nền hào quang đỏ chiếm trọn chiều cao bên trái map
+          const bossGrad = ctx.createLinearGradient(0, 0, 88, 0);
+          bossGrad.addColorStop(
+            0,
+            isFiring ? "rgba(255, 209, 102, 0.36)" : "rgba(255, 77, 109, 0.28)"
+          );
+          bossGrad.addColorStop(1, "rgba(255, 77, 109, 0)");
+          ctx.fillStyle = bossGrad;
+          ctx.fillRect(0, 0, 88, groundY + 2);
+
+          ctx.font = 'bold 11px "JetBrains Mono", "Courier New", monospace';
+          ctx.shadowColor = isFiring ? "#ffd166" : "#ff4d6d";
+          ctx.shadowBlur = isFiring ? 16 : 12;
+
+          ctx.fillStyle = isCharging ? "#ffd166" : "#ff4d6d";
+          const topLabel = isCharging
+            ? `GỒNG ${secs}s`
+            : isFiring
+              ? `BEAM ${secs}s`
+              : isPunch
+                ? "Á Á Á!"
+                : `MEGA ${secs}s`;
+          ctx.fillText(topLabel, 6, 15);
+
+          // Animation há miệng dần khi gồng (5s) -> há to hết cỡ khi bắn beam (5s)
+          const chargeRatio = isCharging ? 1 - dinoState.bossUltMs / 5000 : 1;
+          let mouthTop = "|  [====]  |";
+          let mouthMid = "+--[####]--+";
+          let mouthBot = "|  [####]  |";
+          let mouthColor = "#cbd5e1";
+
+          if (isCharging) {
+            if (chargeRatio < 0.35) {
+              mouthTop = "|  [=oo=]  |";
+              mouthMid = "+--[====]--+";
+              mouthBot = "|  [####]  |";
+            } else if (chargeRatio < 0.7) {
+              mouthTop = "|  /====\\  |";
+              mouthMid = "| (  **  ) >";
+              mouthBot = "|  \\====/  |";
+              mouthColor = "#ffd166";
+            } else {
+              mouthTop = "| /======\\ |";
+              mouthMid = "|( ((@@)) )>";
+              mouthBot = "| \\======/ |";
+              mouthColor = pulse ? "#ff5e3a" : "#ffd166";
+            }
+          } else if (isFiring) {
+            mouthTop = "| /======\\ |";
+            mouthMid = "|(  ====>>>>";
+            mouthBot = "| \\======/ |";
+            mouthColor = pulse ? "#fff6d6" : "#ffd166";
+          } else if (isPunch) {
+            mouthTop = "|  [X  X]  |";
+            mouthMid = "+--[~~~~]--+";
+            mouthBot = "|  [####]  |";
+          }
+
+          const megaLines = [
+            { t: " /\\______/\\ ", c: "#cbd5e1" },
+            { t: "/ [======] \\", c: "#94a3b8" },
+            { t: isPunch ? "|  [ X X ] |" : "|  [ @@ ]  |", c: "#ff4d6d" },
+            { t: mouthTop, c: mouthColor },
+            { t: mouthMid, c: mouthColor },
+            { t: "|==[ ** ]==>", c: pulse ? "#ff5e3a" : "#ffd166" },
+            { t: mouthBot, c: mouthColor },
+            { t: "|==[ ** ]==>", c: pulse ? "#ffd166" : "#ff5e3a" },
+            { t: "|  [====]  |", c: "#94a3b8" },
+            { t: "+--/||||\\--+", c: "#cbd5e1" },
+            { t: "  /||  ||\\  ", c: "#ff4d6d" },
+          ];
+          const topY = 28;
+          const availH = Math.max(110, groundY - topY);
+          const lineStep = availH / (megaLines.length - 1);
+          megaLines.forEach((row, idx) => {
+            ctx.fillStyle = row.c;
+            ctx.fillText(row.t, 2, topY + idx * lineStep);
+          });
+
+          // Vẽ hạt tụ năng lượng vào miệng khi gồng 5s
+          if (isCharging) {
+            const mouthY = Math.round(topY + 4 * lineStep);
+            const rCore = 4 + chargeRatio * 14;
+            ctx.fillStyle = pulse ? "rgba(255, 209, 102, 0.85)" : "rgba(255, 94, 58, 0.85)";
+            ctx.beginPath();
+            ctx.arc(64, mouthY, rCore, 0, Math.PI * 2);
+            ctx.fill();
+            for (let k = 0; k < 6; k++) {
+              const ang = (Math.PI * 2 * k) / 6 + chargeRatio * 8;
+              const dist = 36 * (1 - chargeRatio * 0.7);
+              ctx.fillStyle = "#ffd166";
+              ctx.fillText("*", 62 + Math.cos(ang) * dist, mouthY + Math.sin(ang) * dist);
+            }
+          }
+
+          // Vẽ phát BEAM siêu to toàn màn hình (dừng lại ở khiên của Ông già Noel nếu đã che chắn!)
+          if (isFiring) {
+            const beamStartX = 76;
+            const beamEndX = dinoState.santaShielded
+              ? Math.max(beamStartX + 20, rabbit.x - 20)
+              : w;
+            const beamW = beamEndX - beamStartX;
+            const beamTop = 10;
+            const beamH = groundY - beamTop + 2;
+
+            const beamGrad = ctx.createLinearGradient(0, beamTop, 0, beamTop + beamH);
+            beamGrad.addColorStop(0, "rgba(255, 77, 109, 0.72)");
+            beamGrad.addColorStop(0.22, "rgba(255, 159, 28, 0.85)");
+            beamGrad.addColorStop(0.5, "rgba(255, 246, 214, 0.94)");
+            beamGrad.addColorStop(0.78, "rgba(255, 159, 28, 0.85)");
+            beamGrad.addColorStop(1, "rgba(255, 77, 109, 0.72)");
+            ctx.fillStyle = beamGrad;
+            ctx.fillRect(beamStartX, beamTop, beamW, beamH);
+
+            // Tia năng lượng ASCII cuộn ngang trong luồng Beam
+            ctx.fillStyle = "#ff4d6d";
+            ctx.font = 'bold 12px "JetBrains Mono", "Courier New", monospace';
+            const streakOffset = ((5000 - dinoState.bossUltMs) * 0.45) % 48;
+            for (let by = beamTop + 18; by < groundY - 8; by += 26) {
+              for (let bx = beamStartX + streakOffset; bx < beamEndX - 24; bx += 48) {
+                ctx.fillText("==>>", bx, by);
+              }
+            }
+          }
+
+          // Vẽ Ông già Noel: bay ở giữa map thả quà, nhảy xuống chắn cho thỏ, hoặc lao lên đấm mèo!
+          if (
+            (isCharging || isFiring || isPunch) &&
+            !dinoState.angelShielded
+          ) {
+            if (dinoState.santaShielded || isPunch) {
+              const sx = isPunch ? dinoState.santaX : rabbit.x - 44;
+              const sy = groundY;
+              ctx.font = 'bold 10px "JetBrains Mono", "Courier New", monospace';
+              ctx.shadowColor = "#ffd166";
+              ctx.shadowBlur = 10;
+
+              if (!isPunch) {
+                // Khiên phép thuật chặn đứng siêu Beam
+                ctx.strokeStyle = "#72efdd";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(rabbit.x - 16, groundY - 76, 86, Math.PI * 0.58, Math.PI * 1.42);
+                ctx.stroke();
+              }
+
+              // Ông già Noel đứng chắn / đấm
+              ctx.fillStyle = "#ff4d6d";
+              ctx.fillText("  /^\\ ", sx, sy - 24);
+              ctx.fillStyle = "#fff6d6";
+              ctx.fillText(" (o.o)", sx, sy - 16);
+              ctx.fillStyle = "#ff4d6d";
+              ctx.fillText(isPunch ? "<=[##]=" : " [##]|]", sx, sy - 8);
+              ctx.fillStyle = "#cbd5e1";
+              ctx.fillText("  /  \\ ", sx, sy);
+            } else {
+              // Ông già Noel lơ lửng giữa map thả những gói quà
+              const sx = dinoState.santaX - 18;
+              const sy = dinoState.santaY + Math.sin(dinoState.bossUltMs * 0.006) * 4;
+              ctx.font = 'bold 10px "JetBrains Mono", "Courier New", monospace';
+              ctx.shadowColor = "#ffd166";
+              ctx.shadowBlur = 8;
+              ctx.fillStyle = "#ff4d6d";
+              ctx.fillText("  /^\\ ", sx, sy);
+              ctx.fillStyle = "#fff6d6";
+              ctx.fillText(" (o.o) 🎁", sx, sy + 9);
+              ctx.fillStyle = "#ff4d6d";
+              ctx.fillText("[_____]", sx, sy + 18);
+              ctx.fillStyle = "#ffd166";
+              ctx.fillText("\\_____/", sx, sy + 26);
+            }
+          }
+
+          ctx.restore();
+        } else if (dinoState.bossUltPhase === "dash") {
+          const ctY = groundY;
+          ctx.save();
+          ctx.fillStyle = "rgba(255, 77, 109, 0.35)";
+          ctx.fillRect(cat.x + 28, ctY - 26, Math.min(180, w - cat.x), 26);
+          ctx.font = 'bold 11px "JetBrains Mono", "Courier New", monospace';
+          ctx.fillStyle = "#ff4d6d";
+          ctx.shadowColor = "#ff4d6d";
+          ctx.shadowBlur = 14;
+          ctx.fillText(" /\\_/\\  >>>", cat.x, ctY - 24);
+          ctx.fillText("(@.)__==>>>", cat.x, ctY - 14);
+          ctx.fillText(" \\___/  >>>", cat.x, ctY - 4);
+          ctx.restore();
+        } else if (dinoState.roboCatMs > 0) {
+          const ctY = groundY;
+          const roboExpiring = dinoState.roboCatMs <= 2000;
+          const roboBlink =
+            roboExpiring && Math.floor(dinoState.roboCatMs / 120) % 2 === 0;
+          const stomp = dinoState.frameToggle === 0;
+          const secs = (dinoState.roboCatMs / 1000).toFixed(1);
+
+          ctx.save();
+          if (roboBlink) {
+            ctx.globalAlpha = 0.35;
+          }
+          ctx.font = 'bold 11px "JetBrains Mono", "Courier New", monospace';
+          ctx.shadowColor = "#ff4d6d";
+          ctx.shadowBlur = 12;
+
+          // Thanh đếm ngược Mèo Robot ngay trên đầu
+          ctx.fillStyle = "#ff4d6d";
+          ctx.fillText(`⚠ ROBO ${secs}s`, cat.x + 6, ctY - 68);
+
+          // Tai sắt & ăng-ten
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillText("  /\\____/\\  ", cat.x, ctY - 54);
+          ctx.fillText(" /[      ]\\ ", cat.x, ctY - 43);
+          // Mắt laser đỏ rực nhìn sang trái (nằm gọn trong khung mặt giáp)
+          ctx.fillStyle = "#ff4d6d";
+          ctx.fillText("   @ @      ", cat.x, ctY - 43);
+          // Thân giáp cơ khí khổng lồ
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillText(" |[=####=]|==", cat.x, ctY - 32);
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillText(" | [====] | \\", cat.x, ctY - 21);
+          ctx.fillStyle = "#ff4d6d";
+          ctx.fillText("  \\______/  *", cat.x, ctY - 10);
+          // Chân robot dậm đất
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillText(
+            stomp ? "  /||\\  /||\\" : "   ||\\  /|| ",
+            cat.x,
+            ctY
+          );
+          ctx.restore();
+        } else if (dinoState.catRespawnMs <= 0) {
+          const ctY = groundY + cat.y;
+          const cLegs = !cat.onGround
+            ? " /  \\ "
+            : dinoState.frameToggle === 0
+              ? "/   \\ "
+              : " \\ /  ";
+          const cTail = dinoState.frameToggle === 0 ? "~" : ")";
+
+          ctx.font = 'bold 10px "JetBrains Mono", "Courier New", monospace';
+          if (dinoState.catFlingMs > 0) {
+            ctx.fillStyle = "#a8dadc";
+            ctx.fillText("* *", cat.x - 16, ctY - 20);
+          }
+          ctx.fillStyle = "#ffd166";
+          ctx.fillText(" /\\_/\\", cat.x, ctY - 24);
+          ctx.fillText(`(o.)__${cTail}`, cat.x, ctY - 16);
+          ctx.fillText(" \\___/", cat.x, ctY - 8);
+          ctx.fillText(" " + cLegs, cat.x, ctY);
+        }
+
+        // Vẽ chữ bay (+TỐC ĐỘ, -TỐC ĐỘ, VỊ THA, BẤT BẠI)
+        ctx.font = 'bold 11px "JetBrains Mono", "Courier New", monospace';
+        for (const ft of dinoState.floatTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        if (dinoState.bossUltPhase === "necklace_anim") {
+          // Đóng băng khung cảnh & hiển thị animation ghép mảnh dây chuyền theo chiều kim đồng hồ
+          ctx.save();
+          ctx.fillStyle = "rgba(7, 11, 20, 0.78)";
+          ctx.fillRect(0, 0, w, h);
+
+          const isRabbitWin = dinoState.necklaceWinner === "rabbit";
+          const accent = isRabbitWin ? "#ffd166" : "#ff4d6d";
+          const cx = Math.round(w * 0.5);
+          const cy = Math.round(h * 0.52);
+          const R = 42;
+          const total = isRabbitWin ? dinoState.rabbitPieces : dinoState.catPieces;
+          const progress = Math.min(1, 1 - dinoState.necklaceAnimMs / 2400);
+          const snapEase = Math.min(1, progress / 0.55);
+
+          ctx.font = 'bold 12px "JetBrains Mono", "Courier New", monospace';
+          ctx.textAlign = "center";
+          ctx.fillStyle = accent;
+          ctx.shadowColor = accent;
+          ctx.shadowBlur = 10;
+          const titleTxt = isRabbitWin
+            ? dinoState.necklaceStole
+              ? "◈ THỎ CƯỚP 1 MẢNH TỪ MÈO! ◈"
+              : "◈ THỎ NHẬN 1 MẢNH TỪ HƯ KHÔNG! ◈"
+            : dinoState.necklaceStole
+              ? "◈ MÈO CƯỚP 1 MẢNH TỪ THỎ! ◈"
+              : "◈ MÈO NHẬN 1 MẢNH TỪ HƯ KHÔNG! ◈";
+          ctx.fillText(titleTxt, cx, 26);
+
+          // Vòng khung dây chuyền
+          ctx.strokeStyle = "#334766";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R + 6, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 4 cung ghép theo chiều kim đồng hồ: 0 (trên-phải), 1 (dưới-phải), 2 (dưới-trái), 3 (trên-trái)
+          const startAngles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+          for (let q = 0; q < 4; q++) {
+            const filled = q < total - 1;
+            const isNew = q === total - 1;
+            if (!filled && !isNew) {
+              ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+              ctx.lineWidth = 5;
+              ctx.beginPath();
+              ctx.arc(cx, cy, R - 4, startAngles[q] + 0.08, startAngles[q] + Math.PI / 2 - 0.08);
+              ctx.stroke();
+              continue;
+            }
+
+            // Mảnh mới bay xoay theo chiều kim đồng hồ từ ngoài vào khớp đúng cung
+            const offsetR = isNew ? (1 - snapEase) * 46 : 0;
+            const rotLag = isNew ? (1 - snapEase) * -0.9 : 0;
+            const midAng = startAngles[q] + Math.PI / 4 + rotLag;
+            const qx = cx + Math.cos(midAng) * offsetR;
+            const qy = cy + Math.sin(midAng) * offsetR;
+
+            ctx.save();
+            ctx.strokeStyle = accent;
+            ctx.fillStyle = isRabbitWin
+              ? "rgba(255, 209, 102, 0.32)"
+              : "rgba(255, 77, 109, 0.32)";
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(qx, qy);
+            ctx.arc(qx, qy, R - 2, startAngles[q] + 0.08 + rotLag, startAngles[q] + Math.PI / 2 - 0.08 + rotLag);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.fillStyle = "#fff6d6";
+          ctx.font = 'bold 13px "JetBrains Mono", "Courier New", monospace';
+          ctx.fillText(`${total}/4`, cx, cy + 5);
+
+          ctx.font = 'bold 11px "JetBrains Mono", "Courier New", monospace';
+          ctx.fillStyle = "#dbe9f6";
+          ctx.fillText(
+            `THỎ: ${dinoState.rabbitPieces}/4   |   MÈO: ${dinoState.catPieces}/4`,
+            cx,
+            h - 14
+          );
+          ctx.textAlign = "left";
+          ctx.restore();
+        } else if (dinoState.bossUltPhase === "ending_happy") {
+          // HAPPY ENDING: Làng Thỏ An Toàn
+          ctx.save();
+          ctx.fillStyle = "#0d1b2a";
+          ctx.fillRect(0, 0, w, h);
+
+          // Ngôi làng thỏ ấm áp với nhà tuyết và đèn lồng
+          ctx.font = 'bold 10px "JetBrains Mono", "Courier New", monospace';
+          ctx.fillStyle = "#ffd166";
+          ctx.fillText("  *    .   *   ★   *   .    *", 36, 26);
+
+          // Nhà làng Thỏ bên trái & phải
+          ctx.fillStyle = "#9ec1e6";
+          ctx.fillText("   /\\      /\\   ", 24, groundY - 38);
+          ctx.fillText("  /  \\    /  \\  ", 24, groundY - 28);
+          ctx.fillStyle = "#ffd166";
+          ctx.fillText(" |[##]|  |[##]| ", 24, groundY - 18);
+          ctx.fillStyle = "#e0b084";
+          ctx.fillText(" |____|  |____| ", 24, groundY - 8);
+
+          // Thỏ về làng đoàn tụ cùng bạn thỏ
+          ctx.fillStyle = "#ff7b9c";
+          ctx.fillText("(\\(\\     (\\(\\", Math.round(w * 0.48), groundY - 24);
+          ctx.fillStyle = "#f4f7fb";
+          ctx.fillText("(o.)_ ♥ _(o.)", Math.round(w * 0.48), groundY - 14);
+          ctx.fillText("\\___/   \\___/", Math.round(w * 0.48), groundY - 5);
+
+          ctx.strokeStyle = "#4ade80";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(0, groundY + 2);
+          ctx.lineTo(w, groundY + 2);
+          ctx.stroke();
+
+          ctx.textAlign = "center";
+          ctx.font = 'bold 13px "JetBrains Mono", "Courier New", monospace';
+          ctx.fillStyle = "#4ade80";
+          ctx.shadowColor = "#4ade80";
+          ctx.shadowBlur = 10;
+          ctx.fillText("★ TRỞ VỀ LÀNG THỎ AN TOÀN! ★", Math.round(w * 0.5), 54);
+          ctx.textAlign = "left";
+          ctx.restore();
+        } else if (dinoState.bossUltPhase === "ending_bad") {
+          // BAD ENDING: Mèo Đen Khổng Lồ nuốt chửng thỏ!
+          ctx.save();
+          ctx.fillStyle = "#05060a";
+          ctx.fillRect(0, 0, w, h);
+
+          const progress = Math.min(1, 1 - dinoState.endingTimerMs / 2200);
+          const cx = Math.round(w * 0.5);
+          ctx.textAlign = "center";
+          ctx.font = 'bold 12px "JetBrains Mono", "Courier New", monospace';
+          ctx.fillStyle = "#ff4d6d";
+          ctx.shadowColor = "#ff4d6d";
+          ctx.shadowBlur = 12;
+
+          // Mèo Đen Khổng Lồ há miệng nuốt thỏ
+          const blackCat = [
+            "    /\\____________/\\    ",
+            "   /  ############  \\   ",
+            "  |   [ @ ]    [ @ ] |  ",
+            "  |    /          \\  |  ",
+            progress < 0.55
+              ? "  |   /   (\\(\\(x.)  \\ |  "
+              : "  |   \\   *GULP!*  / |  ",
+            "   \\   \\__________/ /   ",
+            "    \\______________/    ",
+          ];
+          blackCat.forEach((ln, idx) => {
+            ctx.fillStyle = idx === 2 ? "#ff4d6d" : idx === 4 && progress < 0.55 ? "#f4f7fb" : "#334155";
+            ctx.fillText(ln, cx, 44 + idx * 18);
+          });
+
+          ctx.fillStyle = "#ff4d6d";
+          ctx.fillText("MÈO ĐEN KHỔNG LỒ ĐÃ NUỐT CHỬNG THỎ!", cx, h - 18);
+          ctx.textAlign = "left";
+          ctx.restore();
+        }
+
+        if (dinoState.mode === "gameover" && dinoState.bossUltPhase === "none") {
+          ctx.fillStyle = "#ff7b9c";
+          ctx.font = 'bold 11px "JetBrains Mono", "Courier New", monospace';
+          ctx.fillText("Bắt được rồi! ♥", rabbit.x, rbY - 38);
+        }
+      }
+
+      let dinoLastTs = 0;
+      function dinoLoop(ts) {
+        if (!dinoOpen) return;
+        const dt = dinoLastTs ? ts - dinoLastTs : 16.67;
+        dinoLastTs = ts;
+        if (!dinoSettingsOpen) {
+          updateDinoGame(dt);
+        }
+        syncDinoBgm();
+        drawDinoGame();
+        dinoRafId = window.requestAnimationFrame(dinoLoop);
+      }
+
+      const dinoStoryModalEl = document.getElementById("dino-story-modal");
+      const dinoStorySkipBtn = document.getElementById("dino-story-skip-btn");
+      const dinoStoryPageEl = document.getElementById("dino-story-page");
+      const dinoStoryDotsEl = document.getElementById("dino-story-dots");
+      const dinoStoryArtEl = document.getElementById("dino-story-art");
+      const dinoStoryTextEl = document.getElementById("dino-story-text");
+      const dinoStoryHintEl = document.getElementById("dino-story-hint");
+
+      const DINO_STORY_PAGES = [
+        {
+          art: [
+            `  <span style="color:#ffd166;">*</span>     .    <span style="color:#ffd166;">★</span>     .     <span style="color:#ffd166;">*</span>  `,
+            `           <span style="color:#52b788;">/\\</span>      <span style="color:#ffd166;">(</span><span style="color:#ff7b9c;">+---+</span><span style="color:#ffd166;">)</span>`,
+            `   <span style="color:#9ec1e6;">/\\</span>     <span style="color:#52b788;">/*o\\</span>     <span style="color:#ffd166;">(</span><span style="color:#ff7b9c;">|[#]|</span><span style="color:#ffd166;">)</span>`,
+            `  <span style="color:#9ec1e6;">/  \\</span>   <span style="color:#52b788;">/o__*\\</span>    <span style="color:#ffd166;">(</span><span style="color:#ff7b9c;">+---+</span><span style="color:#ffd166;">)</span>`,
+            ` <span style="color:#e0b084;">|[##]|</span>    <span style="color:#e0b084;">||</span>     <span style="color:#ff7b9c;">(\\(\\</span>  <span style="color:#9ec1e6;">o</span>`,
+            ` <span style="color:#e0b084;">|____|</span>  <span style="color:#ff7b9c;">(\\(\\</span> <span style="color:#ff7b9c;">(\\(\\</span> <span style="color:#f4f7fb;">(o.)</span>`,
+            `________<span style="color:#f4f7fb;">(o.)</span>_<span style="color:#f4f7fb;">(o.)</span>_<span style="color:#f4f7fb;">\\__/</span>_____`,
+          ].join("\n"),
+          text: "Ngôi làng thỏ đang đón Giáng sinh yên bình, thỏ con sống cùng bố mẹ. Em ước Giáng sinh năm nay sẽ được ông già Noel tặng cho phần quà siêu to khổng lồ.",
+        },
+        {
+          art: [
+            `       <span style="color:#ff4d6d;">/\\________/\\</span>       `,
+            `      <span style="color:#ff4d6d;">/  ########  \\</span>      `,
+            `     <span style="color:#ff4d6d;">|  [ @ ] [ @ ] |</span>     `,
+            `      <span style="color:#ff4d6d;">\\   \\/\\/\\/   /</span>      `,
+            `   <span style="color:#ff9f1c;">*</span>   <span style="color:#ff4d6d;">\\__________/</span>   <span style="color:#ff9f1c;">*</span>   `,
+            `  <span style="color:#ff5e3a;">/\\</span>  <span style="color:#ff9f1c;">~</span>  <span style="color:#9ec1e6;">/\\</span>    <span style="color:#9ec1e6;">/\\</span>  <span style="color:#ff5e3a;">~ /\\</span>   `,
+            ` <span style="color:#ff5e3a;">/!!\\</span>___<span style="color:#e0b084;">|##|</span>__<span style="color:#e0b084;">|##|</span>___<span style="color:#ff5e3a;">/!!\\</span>  `,
+          ].join("\n"),
+          text: "Bỗng từ trong màn đêm đông, con mèo hung ác đã kéo tới ngôi làng để tàn phá...",
+        },
+        {
+          art: [
+            `                  <span style="color:#ff5e3a;">*  ~  *</span> `,
+            `                 <span style="color:#ff4d6d;">/\\</span>  <span style="color:#ff9f1c;">*</span> <span style="color:#ff4d6d;">/\\</span> `,
+            `  <span style="color:#ff7b9c;">(\\(\\</span>    <span style="color:#ff7b9c;">(\\(\\</span>   <span style="color:#ff5e3a;">/!!\\</span>  <span style="color:#ff5e3a;">/!!\\</span>`,
+            ` <span style="color:#f4f7fb;">(o.)__</span>  <span style="color:#f4f7fb;">(o.)__</span>           `,
+            ` <span style="color:#f4f7fb;">\\____/</span>  <span style="color:#f4f7fb;">\\____/</span>   <span style="color:#94a3b8;">= = =</span>   `,
+            `  <span style="color:#f4f7fb;">/  \\</span>    <span style="color:#f4f7fb;">/  \\</span>            `,
+            `&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;`,
+          ].join("\n"),
+          text: "Mọi người phải vội vàng chạy đi đến nơi an toàn!",
+        },
+        {
+          art: [
+            `  <span style="color:#ff7b9c;">(\\(\\</span>                    `,
+            ` <span style="color:#f4f7fb;">(o.)__</span>      <span style="color:#ff7b9c;">(\\(\\</span>   <span style="color:#ffd166;">Á!!</span>   `,
+            ` <span style="color:#f4f7fb;">\\____/</span>     <span style="color:#f4f7fb;">(O.O)!</span>        `,
+            `<span style="color:#4a6891;">========\\</span>    <span style="color:#f4f7fb;">\\__/</span>  <span style="color:#9ec1e6;">\\</span>      `,
+            `         <span style="color:#4a6891;">\\</span>     <span style="color:#9ec1e6;">\\</span>          `,
+            `          <span style="color:#4a6891;">|</span>      <span style="color:#9ec1e6;">v</span>        `,
+            `          <span style="color:#334766;">|  . . . . . .</span>  `,
+          ].join("\n"),
+          text: "Nhưng thỏ con thì chậm chân nên trượt ngã xuống vực...",
+        },
+        {
+          art: [
+            `      <span style="color:#9ec1e6;">*</span>         <span style="color:#9ec1e6;">.</span>      <span style="color:#9ec1e6;">*</span>  `,
+            `                          `,
+            `   <span style="color:#ff7b9c;">(\\(\\</span>         <span style="color:#ffd166;">/\\_/\\</span>     `,
+            `  <span style="color:#f4f7fb;">(o.)__</span>       <span style="color:#ffd166;">(@.)__~</span>    `,
+            `  <span style="color:#f4f7fb;">\\____/</span><span style="color:#ff7b9c;">o</span>      <span style="color:#ffd166;">\\____/</span>     `,
+            `   <span style="color:#f4f7fb;">/  \\</span>         <span style="color:#ffd166;">/  \\</span>      `,
+            `__<span style="color:#4a6891;">- . - . - . - . - . - .</span>_`,
+          ].join("\n"),
+          text: "Con mèo thấy thế liền truy đuổi theo nhằm ăn thịt thỏ con. Liệu chú thỏ bé nhỏ sẽ trốn thoát được, hay sẽ nằm lại trong bụng con mèo hung ác?",
+        },
+      ];
+
+      let dinoStoryOpen = false;
+      let dinoStoryIndex = 0;
+
+      function renderDinoStoryPage() {
+        const page = DINO_STORY_PAGES[dinoStoryIndex];
+        dinoStoryPageEl.textContent = `TRANG ${dinoStoryIndex + 1} / ${DINO_STORY_PAGES.length}`;
+        dinoStoryDotsEl.textContent = DINO_STORY_PAGES.map((_, idx) =>
+          idx === dinoStoryIndex ? "●" : "○"
+        ).join(" ");
+        dinoStoryArtEl.innerHTML = page.art;
+        dinoStoryTextEl.textContent = page.text;
+        dinoStoryHintEl.textContent =
+          dinoStoryIndex === DINO_STORY_PAGES.length - 1
+            ? "Chạm vào màn hình để vào trò chơi →"
+            : "Chạm vào màn hình để lật trang tiếp theo →";
+      }
+
+      function openDinoStory() {
+        dinoStoryOpen = true;
+        dinoStoryIndex = 0;
+        renderDinoStoryPage();
+        dinoStartModalEl.classList.add("is-hidden");
+        dinoStoryModalEl.classList.remove("is-hidden");
+      }
+
+      function closeDinoStoryToGuide() {
+        dinoStoryOpen = false;
+        dinoStoryModalEl.classList.add("is-hidden");
+        dinoStartModalEl.classList.remove("is-hidden");
+      }
+
+      function advanceDinoStory() {
+        if (!dinoStoryOpen) return;
+        playSfx("point");
+        if (dinoStoryIndex < DINO_STORY_PAGES.length - 1) {
+          dinoStoryIndex += 1;
+          renderDinoStoryPage();
+        } else {
+          closeDinoStoryToGuide();
+        }
+      }
+
+      dinoStoryModalEl.addEventListener("click", (e) => {
+        if (e.target.closest("#dino-story-skip-btn")) return;
+        advanceDinoStory();
+      });
+
+      dinoStorySkipBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeDinoStoryToGuide();
+      });
+
+      function openDinoGame() {
+        if (dinoOpen) return;
+        dinoOpen = true;
+        pauseBgMusic();
+        dinoOverlayEl.classList.remove("is-hidden");
+        if (
+          window.screen &&
+          window.screen.orientation &&
+          typeof window.screen.orientation.lock === "function"
+        ) {
+          window.screen.orientation.lock("landscape").catch(() => {});
+        }
+        resetDinoGame(false);
+        openDinoStory();
+        window.requestAnimationFrame(() => {
+          if (dinoOpen) {
+            resizeDinoCanvas();
+            drawDinoGame();
+          }
+        });
+        dinoLastTs = 0;
+        if (dinoRafId) window.cancelAnimationFrame(dinoRafId);
+        dinoRafId = window.requestAnimationFrame(dinoLoop);
+      }
+
+      function closeDinoSettings() {
+        dinoSettingsOpen = false;
+        dinoSettingsModalEl.classList.add("is-hidden");
+      }
+
+      function closeDinoGame() {
+        if (!dinoOpen) return;
+        dinoOpen = false;
+        stopDinoBgm();
+        closeDinoSettings();
+        dinoStoryOpen = false;
+        dinoStoryModalEl.classList.add("is-hidden");
+        dinoState.isHoldingJump = false;
+        if (
+          window.screen &&
+          window.screen.orientation &&
+          typeof window.screen.orientation.unlock === "function"
+        ) {
+          try {
+            window.screen.orientation.unlock();
+          } catch (err) {
+            // Bỏ qua nếu trình duyệt không hỗ trợ unlock
+          }
+        }
+        if (dinoRafId) {
+          window.cancelAnimationFrame(dinoRafId);
+          dinoRafId = null;
+        }
+        dinoOverlayEl.classList.add("is-hidden");
+      }
+
+      chaseTriggerEl.addEventListener("click", () => {
+        openDinoGame();
+      });
+
+      dinoStartBtn.addEventListener("click", () => {
+        startDinoRun();
+        syncDinoBgm();
+      });
+
+      // Chạm ở mọi nơi trên toàn màn hình để nhảy (giữ lâu nhảy cao, chạm nhanh nhảy thấp)
+      dinoOverlayEl.addEventListener("pointerdown", (e) => {
+        if (!dinoOpen || dinoSettingsOpen || dinoState.mode !== "playing") return;
+        if (e.target.closest("button") || e.target.closest("input")) return;
+        e.preventDefault();
+        startRabbitJump();
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (dinoOpen) releaseRabbitJump();
+      });
+      window.addEventListener("pointercancel", () => {
+        if (dinoOpen) releaseRabbitJump();
+      });
+
+      dinoRetryBtn.addEventListener("click", () => {
+        resetDinoGame(true);
+        syncDinoBgm(true);
+      });
+
+      dinoExitBtn.addEventListener("click", closeDinoGame);
+      dinoTopExitBtn.addEventListener("click", closeDinoGame);
+
+      dinoBgmBtn.addEventListener("click", () => {
+        dinoBgmEnabled = !dinoBgmEnabled;
+        dinoBgmBtn.textContent = dinoBgmEnabled
+          ? "[ ♫ NHẠC: BẬT ]"
+          : "[ ♫ NHẠC: TẮT ]";
+        syncDinoBgm();
+      });
+
+      dinoSettingsBtn.addEventListener("click", () => {
+        dinoSettingsOpen = true;
+        dinoState.isHoldingJump = false;
+        dinoSettingsModalEl.classList.remove("is-hidden");
+      });
+
+      dinoSettingsCloseBtn.addEventListener("click", () => {
+        closeDinoSettings();
+      });
+
+      dinoBgmVolSlider.addEventListener("input", () => {
+        const pct = Number(dinoBgmVolSlider.value);
+        dinoBgmVolume = Math.max(0, Math.min(1, pct / 100));
+        dinoBgmVolValEl.textContent = `${pct}%`;
+        applyDinoBgmVolume();
+      });
+
+      dinoSfxVolSlider.addEventListener("input", () => {
+        const pct = Number(dinoSfxVolSlider.value);
+        dinoSfxVolume = Math.max(0, Math.min(1, pct / 100));
+        dinoSfxVolValEl.textContent = `${pct}%`;
+      });
+
+      dinoSfxBtn.addEventListener("click", () => {
+        dinoSfxEnabled = !dinoSfxEnabled;
+        dinoSfxBtn.textContent = dinoSfxEnabled
+          ? "[ ♪ SFX: BẬT ]"
+          : "[ ♪ SFX: TẮT ]";
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (!dinoOpen) return;
+        if (dinoSettingsOpen) {
+          if (e.key === "Escape") closeDinoSettings();
+          return;
+        }
+        if (dinoStoryOpen) {
+          if (e.key === " " || e.key === "ArrowRight" || e.key === "Enter") {
+            e.preventDefault();
+            if (!e.repeat) advanceDinoStory();
+          } else if (e.key === "Escape") {
+            closeDinoStoryToGuide();
+          }
+          return;
+        }
+        if (e.key === " " || e.key === "ArrowUp") {
+          e.preventDefault();
+          if (e.repeat) return;
+          if (dinoState.mode === "ready") {
+            startDinoRun();
+          } else if (dinoState.mode === "gameover") {
+            resetDinoGame(true);
+          } else {
+            startRabbitJump();
+          }
+        } else if (e.key === "Escape") {
+          closeDinoGame();
+        }
+      });
+
+      document.addEventListener("keyup", (e) => {
+        if (!dinoOpen) return;
+        if (e.key === " " || e.key === "ArrowUp") {
+          releaseRabbitJump();
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (dinoOpen) {
+          resizeDinoCanvas();
+          drawDinoGame();
+        }
+      });
+
+      /* ==========================================
+         3. HIỆU ỨNG TUYẾT RƠI ASCII NỀN
+         ========================================== */
+      const fxLayer = document.getElementById("fx-layer");
+      const FLAKES = ["*", ".", "+", "'"];
+      const FRAME_INTERVAL = 70;
+      let cols = 46;
+      let rows = 32;
+      let snowflakes = [];
+      let rafId = null;
+      let lastFrameTime = 0;
+      let resizeTimer = null;
+
+      function measureCharMetrics() {
+        const probe = document.createElement("span");
+        probe.textContent = "0000000000";
+        probe.style.position = "fixed";
+        probe.style.visibility = "hidden";
+        probe.style.fontFamily = '"JetBrains Mono", "Courier New", monospace';
+        probe.style.fontSize = "13.5px";
+        probe.style.lineHeight = "1.35";
+        document.body.appendChild(probe);
+        const rect = probe.getBoundingClientRect();
+        document.body.removeChild(probe);
+        return {
+          charWidth: rect.width > 0 ? rect.width / 10 : 8.1,
+          lineHeight: rect.height > 0 ? rect.height : 18.2,
+        };
+      }
+
+      function createFlake(maxCols, maxRows, randomY = true) {
+        return {
+          x: Math.random() * maxCols,
+          y: randomY ? Math.random() * maxRows : 0,
+          speed: 0.14 + Math.random() * 0.2,
+          sway: Math.random() * Math.PI * 2,
+          char: FLAKES[Math.floor(Math.random() * FLAKES.length)],
+        };
+      }
+
+      function initSnow() {
+        const { charWidth, lineHeight } = measureCharMetrics();
+        const nextCols = Math.max(20, Math.ceil(window.innerWidth / charWidth));
+        const nextRows = Math.max(
+          15,
+          Math.ceil(window.innerHeight / lineHeight),
+        );
+
+        if (snowflakes.length > 0 && nextCols === cols && nextRows === rows) {
+          return;
+        }
+
+        cols = nextCols;
+        rows = nextRows;
+
+        const targetCount = Math.max(12, Math.floor((cols * rows) / 45));
+
+        if (snowflakes.length === 0) {
+          snowflakes = Array.from({ length: targetCount }, () =>
+            createFlake(cols, rows, true),
+          );
+        } else {
+          // Điều chỉnh số lượng mượt mà khi thay đổi kích thước cửa sổ
+          for (const f of snowflakes) {
+            f.x = f.x % cols;
+            f.y = f.y % rows;
+          }
+          while (snowflakes.length < targetCount) {
+            snowflakes.push(createFlake(cols, rows, true));
+          }
+          if (snowflakes.length > targetCount) {
+            snowflakes.length = targetCount;
+          }
+        }
+      }
+
+      function renderFx() {
+        const grid = Array.from({ length: rows }, () => Array(cols).fill(" "));
+
+        for (const f of snowflakes) {
+          f.y += f.speed;
+          f.sway += 0.05;
+          const cx = Math.round(f.x + Math.sin(f.sway) * 1.2);
+          const cy = Math.floor(f.y);
+          if (cy >= rows) {
+            f.y = 0;
+            f.x = Math.random() * cols;
+          } else if (cx >= 0 && cx < cols && cy >= 0) {
+            grid[cy][cx] = f.char;
+          }
+        }
+
+        fxLayer.textContent = grid.map((row) => row.join("")).join("\n");
+      }
+
+      function animateSnow(timestamp) {
+        if (timestamp - lastFrameTime >= FRAME_INTERVAL) {
+          lastFrameTime = timestamp;
+          renderFx();
+        }
+        rafId = window.requestAnimationFrame(animateSnow);
+      }
+
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          initSnow();
+          renderFx();
+        }, 150);
+      });
+
+      updateUI();
+      initSnow();
+      renderFx();
+
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      if (!prefersReducedMotion) {
+        rafId = window.requestAnimationFrame(animateSnow);
+      }
+    </script>
+  </body>
+</html>
