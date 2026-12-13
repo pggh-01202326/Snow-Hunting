@@ -2249,7 +2249,7 @@
           bgmLoadError = false;
           bgmAudio = new Audio(encodeURI(musicUrl));
           bgmAudio.loop = true;
-          bgmAudio.volume = 0.55;
+          bgmAudio.volume = 0.25;
           bgmAudio.addEventListener("play", () => {
             bgmLoadError = false;
             updateBgmButton();
@@ -2932,10 +2932,17 @@
         }
       }
 
+      let dinoLastCssW = 0;
+      let dinoLastCssH = 0;
+
       function resizeDinoCanvas() {
-        const rect = dinoCanvasWrapEl.getBoundingClientRect();
-        const w = Math.max(280, Math.floor(rect.width));
-        const h = Math.max(200, Math.floor(rect.height));
+        // Dùng clientWidth/clientHeight để lấy đúng kích thước layout thật (không bị đảo rộng/cao khi CSS rotate 90deg)
+        const rawW = dinoCanvasWrapEl.clientWidth;
+        const rawH = dinoCanvasWrapEl.clientHeight;
+        const w = rawW > 0 ? Math.floor(rawW) : 280;
+        const h = rawH > 0 ? Math.floor(rawH) : 200;
+        dinoLastCssW = rawW;
+        dinoLastCssH = rawH;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
         dinoCanvas.width = Math.floor(w * dpr);
@@ -5186,6 +5193,11 @@
       let dinoLastTs = 0;
       function dinoLoop(ts) {
         if (!dinoOpen) return;
+        const curW = dinoCanvasWrapEl.clientWidth;
+        const curH = dinoCanvasWrapEl.clientHeight;
+        if (curW > 0 && curH > 0 && (curW !== dinoLastCssW || curH !== dinoLastCssH)) {
+          resizeDinoCanvas();
+        }
         const dt = dinoLastTs ? ts - dinoLastTs : 16.67;
         dinoLastTs = ts;
         if (!dinoSettingsOpen) {
@@ -5487,6 +5499,16 @@
           resizeDinoCanvas();
           drawDinoGame();
         }
+      });
+
+      window.addEventListener("orientationchange", () => {
+        if (!dinoOpen) return;
+        window.setTimeout(() => {
+          if (dinoOpen) {
+            resizeDinoCanvas();
+            drawDinoGame();
+          }
+        }, 120);
       });
 
       /* ==========================================
